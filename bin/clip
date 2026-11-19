@@ -9,6 +9,20 @@ entries() {
 	find "$dir" -maxdepth 1 -type f ! -name '.*' -printf '%T@ %f\n' | sort -rn | cut -d' ' -f2
 }
 
+plain() {
+	! printf '%s\n' "$1" | grep -qvE '^(TARGETS|TIMESTAMP|MULTIPLE|SAVE_TARGETS|DELETE|UTF8_STRING|STRING|TEXT|COMPOUND_TEXT|text/plain(;charset=utf-8)?)?$'
+}
+
+take() {
+	pid=
+	if [ -f "$dir/.held" ] && read -r pid sum < "$dir/.held" && [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = xclip ]; then
+		[ "$sum" = "$1" ] && return 0
+		kill "$pid" 2>/dev/null
+	fi
+	xclip -quiet -selection clipboard -i "$dir/$1" >/dev/null 2>&1 &
+	echo "$! $1" > "$dir/.held"
+}
+
 save() {
 	targets="$(xclip -o -selection clipboard -t TARGETS 2>/dev/null)" || return 0
 	case "$targets" in *x-kde-passwordManagerHint*) return 0 ;; esac
@@ -22,6 +36,8 @@ save() {
 	mv "$tmp" "$dir/$name"
 	touch "$dir/$name"
 	entries | tail -n +$((max + 1)) | while read -r f; do rm -f "$dir/$f"; done
+	plain "$targets" && take "$name"
+	return 0
 }
 
 menu() {
@@ -38,7 +54,7 @@ menu() {
 	case "$idx" in ''|*[!0-9]*) exit 0 ;; esac
 	f="$(printf '%s\n' "$list" | sed -n "${idx}p")"
 	[ -n "$f" ] || exit 0
-	xclip -selection clipboard -i "$dir/$f"
+	take "$f"
 	touch "$dir/$f"
 }
 

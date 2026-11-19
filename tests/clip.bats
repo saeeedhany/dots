@@ -12,6 +12,7 @@ setup() {
 case "\$*" in
   *-o*TARGETS*) cat "$BATS_TEST_TMPDIR/targets" ;;
   *-o*) cat "$BATS_TEST_TMPDIR/text" ;;
+  *-quiet*-i*) cat "\${@: -1}" > "$BATS_TEST_TMPDIR/held"; echo x >> "$BATS_TEST_TMPDIR/takes"; [ -z "\$HOLD" ] || sleep 30 ;;
   *-i*) cat "\${@: -1}" > "$BATS_TEST_TMPDIR/set" 2>/dev/null || cat > "$BATS_TEST_TMPDIR/set" ;;
   *) cat > "$BATS_TEST_TMPDIR/set" ;;
 esac
@@ -21,7 +22,7 @@ XCLIP
   CLIPDIR="$XDG_RUNTIME_DIR/clip"
 }
 
-teardown() { teardown_fake_home; }
+teardown() { pkill -f "^sleep 30$" 2>/dev/null || true; teardown_fake_home; }
 
 copy() {
   printf '%s' "$1" > "$BATS_TEST_TMPDIR/text"
@@ -45,7 +46,8 @@ menu() {
 @test "picking an entry puts its whole text back on the clipboard and moves it to the top" {
   copy "$(printf 'line one\nline two\nline three')"; copy "other"
   menu 2
-  [ "$(cat "$BATS_TEST_TMPDIR/set")" = "$(printf 'line one\nline two\nline three')" ]
+  sleep 0.2
+  [ "$(cat "$BATS_TEST_TMPDIR/held")" = "$(printf 'line one\nline two\nline three')" ]
   menu 0
   [ "$(head -1 "$BATS_TEST_TMPDIR/menu")" = "1  line one  (+2 lines)" ]
 }
@@ -67,12 +69,43 @@ menu() {
 
 @test "escaping the menu changes nothing" {
   copy "keep"
+  sleep 0.2
   menu 99
-  [ ! -e "$BATS_TEST_TMPDIR/set" ]
+  sleep 0.2
+  [ "$(wc -l < "$BATS_TEST_TMPDIR/takes")" -eq 1 ]
 }
 
 @test "super v opens the history and xinitrc starts the daemon" {
   grep -A1 -x 'super + v' "$REPO_ROOT/config/sxhkd/sxhkdrc" | tail -1 | grep -qx '    clip'
   grep -qx 'command -v clipnotify >/dev/null && clip daemon &' "$REPO_ROOT/home/xinitrc"
   grep -qx 'clipnotify' "$REPO_ROOT/packages/pacman.txt"
+}
+
+@test "plain text copies are held by clip, so they outlive the app that copied them" {
+  copy "keep me"
+  sleep 0.2
+  [ "$(cat "$BATS_TEST_TMPDIR/held")" = "keep me" ]
+}
+
+@test "copies with images or html are left with the app, so their rich formats still paste" {
+  copy "pic" "TARGETS UTF8_STRING image/png"
+  copy "page" "TARGETS UTF8_STRING text/html"
+  sleep 0.2
+  [ ! -e "$BATS_TEST_TMPDIR/held" ]
+}
+
+@test "a copy clip already holds is not taken again" {
+  export HOLD=1
+  copy "once"; sleep 0.2; copy "once"; sleep 0.2
+  [ "$(wc -l < "$BATS_TEST_TMPDIR/takes")" -eq 1 ]
+  copy "twice"; sleep 0.2
+  [ "$(wc -l < "$BATS_TEST_TMPDIR/takes")" -eq 2 ]
+}
+
+@test "picking from the history is held the same way" {
+  copy "old"; copy "new"
+  export HOLD=1
+  menu 2
+  sleep 0.2
+  [ "$(cat "$BATS_TEST_TMPDIR/held")" = "old" ]
 }
