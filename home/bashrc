@@ -25,7 +25,20 @@ _git_branch() {
 _c_ok=$'\e[38;2;'"$(_theme_rgb accent '#c8a46b')m"
 _c_err=$'\e[38;2;'"$(_theme_rgb red '#c26a6a')m"
 _mark=$_c_ok
-_prompt_status() { if (($1)); then _mark=$_c_err; else _mark=$_c_ok; fi; }
+_took=
+_prompt_status() {
+  if (($1)); then _mark=$_c_err; else _mark=$_c_ok; fi
+  _took=
+  if [[ -n $_t0 ]]; then
+    local d=$((SECONDS - _t0))
+    if ((d >= 3600)); then _took=" $((d / 3600))h$((d % 3600 / 60))m"
+    elif ((d >= 60)); then _took=" $((d / 60))m$((d % 60))s"
+    elif ((d >= 5)); then _took=" ${d}s"
+    fi
+  fi
+  unset _t0
+}
+PS0='${_mark:$((_t0 = SECONDS, 0)):0}'
 
 _prompt_host=
 _prompt_title=
@@ -33,8 +46,12 @@ if [[ -n $SSH_CONNECTION ]]; then
   _prompt_host="\[\e[1;38;2;$(_theme_rgb blue '#7b99a8')m\]\h\[\e[0m\] "
   _prompt_title='\h: '
 fi
+if ((EUID == 0)); then
+  _prompt_host="\[\e[1;38;2;$(_theme_rgb red '#c26a6a')m\]root\[\e[0m\] $_prompt_host"
+  _prompt_title="root $_prompt_title"
+fi
 
-PS1="\[\e]0;$_prompt_title\w\a\]$_prompt_host\[\e[38;2;$(_theme_rgb fg '#ccc3b8')m\]\w\[\e[38;2;$(_theme_rgb fg2 '#7a7373')m\]\$(_git_branch) \[\${_mark}\]❯\[\e[0m\] "
+PS1="\[\e]0;$_prompt_title\w\a\]$_prompt_host\[\e[38;2;$(_theme_rgb fg '#ccc3b8')m\]\w\[\e[38;2;$(_theme_rgb fg2 '#7a7373')m\]\$(_git_branch)\${_took} \[\${_mark}\]❯\[\e[0m\] "
 PS2="\[\e[38;2;$(_theme_rgb fg2 '#7a7373')m\]❯\[\e[0m\] "
 
 LS_COLORS="di=1;38;2;$(_theme_rgb blue '#7b99a8'):fi=0;38;2;$(_theme_rgb fg '#ccc3b8'):ln=0;38;2;$(_theme_rgb color6 '#7fa39a'):ex=1;38;2;$(_theme_rgb accent '#c8a46b')"

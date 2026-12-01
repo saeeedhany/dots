@@ -67,6 +67,28 @@ teardown() {
   [[ "$output" == *yes ]]
 }
 
+@test "the prompt shows how long a command took, only past five seconds" {
+  ln -s "$REPO_ROOT/home/bashrc" "$HOME/.bashrc"
+  run bash -ic '
+    _t0=$((SECONDS - 75)); _prompt_status 0; a=$_took
+    _t0=$((SECONDS - 2)); _prompt_status 0; b=$_took
+    _t0=$((SECONDS - 3700)); _prompt_status 0; c=$_took
+    _prompt_status 0; d=$_took
+    printf "[%s][%s][%s][%s]" "$a" "$b" "$c" "$d"' 2>/dev/null
+  [[ "$output" == *"[ 1m15s][][ 1h1m][]" ]]
+}
+
+@test "PS0 stamps the start of each command and an empty line leaves no stale time" {
+  ln -s "$REPO_ROOT/home/bashrc" "$HOME/.bashrc"
+  run bash -ic 'unset _t0; x="${PS0@P}"; [ -z "$x" ] && [ -n "$_t0" ] && _prompt_status 0 && [ -z "${_t0+set}" ] && echo yes' 2>/dev/null
+  [[ "$output" == *yes ]]
+}
+
+@test "a root shell says root in red before anything else" {
+  grep -q 'EUID == 0' "$REPO_ROOT/home/bashrc"
+  grep -q "red '#c26a6a')m\\\\]root" "$REPO_ROOT/home/bashrc"
+}
+
 @test "dunst gets a themed drop-in and dunstrc has no colors" {
   f="$HOME/.config/dunst/dunstrc.d/theme.conf"
   grep -q 'background = "#e8e6e1"' "$f"
