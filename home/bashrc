@@ -150,17 +150,29 @@ alias gd='git diff'
 alias gco='git checkout'
 alias gb='git branch'
 
-alias u='sudo pacman -Syu'
-alias i='sudo pacman -S'
-alias remove='sudo pacman -Rns'
-alias search='pacman -Ss'
-
-orphans() {
-  local pkgs
-  mapfile -t pkgs < <(pacman -Qtdq)
-  ((${#pkgs[@]})) || { echo 'orphans: none'; return; }
-  sudo pacman -Rns "${pkgs[@]}"
-}
+if command -v xbps-install >/dev/null; then
+  alias u='sudo xbps-install -Su'
+  alias i='sudo xbps-install -S'
+  alias remove='sudo xbps-remove -R'
+  alias search='xbps-query -Rs'
+  orphans() {
+    local pkgs
+    mapfile -t pkgs < <(xbps-query -O)
+    ((${#pkgs[@]})) || { echo 'orphans: none'; return; }
+    sudo xbps-remove -o
+  }
+else
+  alias u='sudo pacman -Syu'
+  alias i='sudo pacman -S'
+  alias remove='sudo pacman -Rns'
+  alias search='pacman -Ss'
+  orphans() {
+    local pkgs
+    mapfile -t pkgs < <(pacman -Qtdq)
+    ((${#pkgs[@]})) || { echo 'orphans: none'; return; }
+    sudo pacman -Rns "${pkgs[@]}"
+  }
+fi
 
 mkcd() { mkdir -p -- "$1" && cd -- "$1" || return; }
 

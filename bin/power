@@ -1,8 +1,9 @@
 #!/bin/sh
+if command -v systemctl >/dev/null; then sys=systemctl; else sys=loginctl; fi
 case "$(printf 'lock\nsuspend\nlogout\nreboot\nshutdown\n' | dmenu -p power)" in
 	lock) loginctl lock-session ;;
-	suspend) systemctl suspend ;;
+	suspend) $sys suspend ;;
 	logout) pkill -x dwm ;;
-	reboot) systemctl reboot ;;
-	shutdown) systemctl poweroff ;;
+	reboot) $sys reboot ;;
+	shutdown) $sys poweroff ;;
 esac

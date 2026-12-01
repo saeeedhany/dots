@@ -1,12 +1,12 @@
 # dots
 
-**dots** is a curated collection of configuration files and daily-use tools that power my Arch Linux (btw) environment.
+**dots** is a curated collection of configuration files and daily-use tools that power my Arch Linux (btw) environment, and install the same way on Void.
 
 This repository reflects a systems-oriented, minimalist workflow focused on efficiency, clarity, and full control over the development environment.
 
 ## Install
 
-On a fresh Arch machine, as your normal user:
+On a fresh Arch or Void machine, as your normal user:
 
 ```
 git clone https://github.com/saeeedhany/dots
@@ -16,6 +16,8 @@ git clone https://github.com/saeeedhany/dots
 One command sets up everything: packages, the **[suckless](https://github.com/saeeedhany/suckless)** tools built from source, every config linked into place, wallpapers, fonts and a theme. It finishes by checking that everything landed, and tells you exactly what is missing if something did not.
 
 Anything already on the machine is kept as `<name>.bak.<time>`, and running it again is safe.
+
+The installer finds the distro by its package manager. On Arch it uses pacman and the AUR (`packages/pacman.txt`, `packages/aur.txt`). On Void it uses xbps (`packages/void.txt`), turns on the dbus and elogind services, sets pipewire up to start wireplumber and the pulse server, and fetches what Void does not package: 0xProto Nerd Font, marksman and the npm language servers. On Void, start X with `startx` from a tty: the session starts its own dbus and pipewire, since runit has no user session.
 
 ```
 ./install.sh --dry-run          show every step, change nothing

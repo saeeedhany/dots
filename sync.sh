@@ -29,6 +29,13 @@ write() {
   echo "updated $1"
 }
 
+if command -v xbps-query >/dev/null; then
+  void="$(xbps-query -m | sed 's/-[^-]*$//' | sort)"
+  compare "$DIR/all-void.txt" "$void"
+  [[ "${1:-}" == "--apply" ]] && write "$DIR/all-void.txt" Void "$void"
+  exit 0
+fi
+
 native="$(pacman -Qqen | sort)"
 aur="$(pacman -Qqem | sort)"
 

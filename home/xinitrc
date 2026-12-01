@@ -1,6 +1,15 @@
+# runit has no user session bus, so start one
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && [ ! -S "${XDG_RUNTIME_DIR:-/nonexistent}/bus" ] && command -v dbus-run-session >/dev/null; then
+	exec dbus-run-session sh "$HOME/.xinitrc"
+fi
 setxkbmap -layout us,ara -option '' -option caps:swapescape,grp:alt_shift_toggle,lv3:ralt_alt
 export QT_QPA_PLATFORMTHEME=qt5ct
-dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
+if [ -d /run/systemd/system ]; then
+	dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
+else
+	dbus-update-activation-environment DISPLAY XAUTHORITY
+	command -v pipewire >/dev/null && ! pgrep -xu "$(id -u)" pipewire >/dev/null && pipewire &
+fi
 xrandr --query | grep -q '^HDMI-1-0 connected' && xrandr --output HDMI-1-0 --mode 2560x1440 --rate 144 --right-of eDP
 [ -f ~/.config/local.sh ] && . ~/.config/local.sh
 theme "$(cat ~/.config/theme 2>/dev/null || echo grey)"
@@ -17,6 +26,10 @@ command -v note >/dev/null && note -r &
 picom &
 # libinput leaves tap-to-click off by default; enable it for the ELAN touchpad
 xinput set-prop "ELAN0300:00 04F3:3206 Touchpad" "libinput Tapping Enabled" 1 2>/dev/null
-/usr/lib/xdg-desktop-portal-gtk &
-/usr/lib/xdg-desktop-portal &
+for d in /usr/lib /usr/libexec; do
+	[ -x "$d/xdg-desktop-portal" ] || continue
+	"$d/xdg-desktop-portal-gtk" &
+	"$d/xdg-desktop-portal" &
+	break
+done
 exec dwm

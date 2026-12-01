@@ -32,6 +32,17 @@ pick() {
   [ "$(cat "$BATS_TEST_TMPDIR/calls")" = "$(printf 'loginctl lock-session\nsystemctl suspend\npkill -x dwm\nsystemctl reboot\nsystemctl poweroff')" ]
 }
 
+@test "without systemd, as on void, suspend reboot and shutdown go through elogind" {
+  rm "$FAKE/systemctl"
+  ln -s "$(command -v cat)" "$FAKE/cat"
+  for c in suspend reboot shutdown; do
+    printf '#!/bin/sh\ncat >/dev/null\necho %s\n' "$c" > "$FAKE/dmenu"
+    chmod +x "$FAKE/dmenu"
+    PATH="$FAKE" "$REPO_ROOT/bin/power"
+  done
+  [ "$(cat "$BATS_TEST_TMPDIR/calls")" = "$(printf 'loginctl suspend\nloginctl reboot\nloginctl poweroff')" ]
+}
+
 @test "escaping the menu does nothing" {
   pick ""
   [ ! -e "$BATS_TEST_TMPDIR/calls" ]

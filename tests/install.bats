@@ -32,6 +32,44 @@ teardown() { teardown_fake_home; }
   [[ "$output" == *"== links"* ]]
 }
 
+@test "on void the packages come from void.txt and the aur step fetches what void lacks" {
+  DOTS_DISTRO=void run "$REPO_ROOT/install.sh" --dry-run --yes --only check,packages,aur,fonts
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"distro: void"* ]]
+  [[ "$output" == *"xbps-install -S base-devel"* ]]
+  [[ "$output" != *"pacman -S"* ]]
+  [[ "$output" != *"yay"* ]]
+  [[ "$output" == *"enable the dbus service"* || ! -d /var/service ]]
+  [[ "$output" == *"npm language servers"* ]]
+}
+
+@test "--all on void without a void snapshot says how to make one" {
+  DOTS_DISTRO=void run "$REPO_ROOT/install.sh" --dry-run --yes --all --only packages
+  [ -e "$REPO_ROOT/packages/all-void.txt" ] && skip "a void snapshot exists"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"sync.sh --apply"* ]]
+}
+
+@test "a machine with neither pacman nor xbps is refused" {
+  mkdir -p "$BATS_TEST_TMPDIR/empty"
+  for c in readlink dirname; do ln -s "$(command -v "$c")" "$BATS_TEST_TMPDIR/empty/$c"; done
+  bash_bin="$(command -v bash)"
+  PATH="$BATS_TEST_TMPDIR/empty" run "$bash_bin" "$REPO_ROOT/install.sh" --dry-run --yes --only check
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Arch or Void"* ]]
+}
+
+@test "sync.sh on void snapshots xbps packages without their versions" {
+  mkdir -p "$BATS_TEST_TMPDIR/bin" "$BATS_TEST_TMPDIR/snap"
+  printf '#!/bin/sh\nprintf "base-system-0.114_2\\nlibX11-devel-1.8.10_1\\n"\n' > "$BATS_TEST_TMPDIR/bin/xbps-query"
+  chmod +x "$BATS_TEST_TMPDIR/bin/xbps-query"
+  PACKAGES_DIR="$BATS_TEST_TMPDIR/snap" PATH="$BATS_TEST_TMPDIR/bin:$PATH" run "$REPO_ROOT/sync.sh" --apply
+  [ "$status" -eq 0 ]
+  grep -qx base-system "$BATS_TEST_TMPDIR/snap/all-void.txt"
+  grep -qx libX11-devel "$BATS_TEST_TMPDIR/snap/all-void.txt"
+  [ ! -e "$BATS_TEST_TMPDIR/snap/all-native.txt" ]
+}
+
 @test "an unknown flag exits non-zero with usage" {
   run "$REPO_ROOT/install.sh" --bogus
   [ "$status" -ne 0 ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up this desktop on an Arch machine, or bring an existing one up to date.
+# Set up this desktop on an Arch or Void machine, or bring an existing one up to date.
 #   git clone https://github.com/saeeedhany/dots && ./dots/install.sh
 set -euo pipefail
 
@@ -45,21 +45,32 @@ EOF
 
 step_check() {
   [[ "${FAKE_EUID:-$EUID}" -ne 0 ]] || die "don't run this as root; it uses sudo where needed"
-  command -v pacman >/dev/null || die "pacman not found: this setup is for Arch only"
+  [[ -n "$(pkg_distro)" ]] || die "neither pacman nor xbps found: this setup is for Arch or Void"
+  info "distro: $(pkg_distro)"
   is_dry_run && return 0
   sudo -v || die "sudo is required"
-  curl -fsI --max-time 10 https://archlinux.org >/dev/null || die "no network"
+  curl -fsI --max-time 10 https://github.com >/dev/null || die "no network"
 }
 
 step_packages() {
+  local list
+  list="$(pkg_curated_list)"
   if [[ "$ALL" -eq 1 ]]; then
-    pkg_install_native "$REPO_ROOT/packages/all-native.txt"
-  else
-    pkg_install_native "$REPO_ROOT/packages/pacman.txt"
+    list="$REPO_ROOT/packages/all-native.txt"
+    [[ "$(pkg_distro)" == void ]] && list="$REPO_ROOT/packages/all-void.txt"
+    [[ -f "$list" ]] || die "no snapshot at $list: run ./sync.sh --apply on a $(pkg_distro) machine first"
   fi
+  pkg_install_native "$list"
+  [[ "$(pkg_distro)" == void ]] && pkg_void_services
+  return 0
 }
 
 step_aur() {
+  if [[ "$(pkg_distro)" == void ]]; then
+    info "void has no AUR: fetching what void does not package"
+    pkg_void_extras
+    return 0
+  fi
   pkg_ensure_yay
   if [[ "$ALL" -eq 1 ]]; then
     pkg_install_aur "$REPO_ROOT/packages/all-aur.txt"
@@ -114,7 +125,10 @@ step_wallpapers() {
   run_cmd "copy wallpapers" rsync -a --ignore-existing "$REPO_ROOT/wallpapers/" "$HOME/pictures/wallpapers/"
 }
 
-step_fonts() { run_cmd "fc-cache" fc-cache -f; }
+step_fonts() {
+  pkg_ensure_font
+  run_cmd "fc-cache" fc-cache -f
+}
 
 step_theme() { run_cmd "theme $THEME" "$REPO_ROOT/theme" "$THEME"; }
 

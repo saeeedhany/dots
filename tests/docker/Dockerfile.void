@@ -1,0 +1,9 @@
+FROM ghcr.io/void-linux/void-glibc-full:latest
+RUN xbps-install -Syu xbps && xbps-install -Syu && \
+    xbps-install -y sudo git bash curl && \
+    useradd -m -s /bin/bash tester && \
+    echo 'tester ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/tester
+COPY --chown=tester:tester dots /home/tester/dots
+COPY --chown=tester:tester suckless /home/tester/suckless-src
+USER tester
+WORKDIR /home/tester

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Install dots on a clean Arch container and check the result.
-#   tests/docker/run.sh [path-to-suckless-repo]
+# Install dots on a clean Arch or Void container and check the result.
+#   [DISTRO=void] tests/docker/run.sh [path-to-suckless-repo]
 # The suckless repo is copied in and used as SUCKLESS_URL, so this tests the
 # local code without needing it pushed.
 set -euo pipefail
@@ -12,14 +12,23 @@ trap 'rm -rf "$CTX"' EXIT
 
 rsync -a --exclude=.remember --exclude=.superpowers --exclude=docs "$REPO_ROOT/" "$CTX/dots/"
 rsync -a "$SUCKLESS/" "$CTX/suckless/"
-cp "$REPO_ROOT/tests/docker/Dockerfile" "$CTX/"
-cp /etc/pacman.d/mirrorlist "$CTX/mirrorlist"
-docker build --network host -q -t dots-clean-machine "$CTX" >/dev/null
+DISTRO="${DISTRO:-arch}"
+SKIP=aur
+if [[ "$DISTRO" == void ]]; then
+  cp "$REPO_ROOT/tests/docker/Dockerfile.void" "$CTX/Dockerfile"
+  SKIP=none
+else
+  cp "$REPO_ROOT/tests/docker/Dockerfile" "$CTX/"
+  cp /etc/pacman.d/mirrorlist "$CTX/mirrorlist"
+fi
+docker build --network host -q -t "dots-clean-$DISTRO" "$CTX" >/dev/null
 
-docker run --rm --network host dots-clean-machine bash -c '
+CACHE=()
+[[ "$DISTRO" == void ]] && CACHE=(-v dots-void-xbps-cache:/var/cache/xbps)
+docker run --rm --network host "${CACHE[@]}" -e SKIP="$SKIP" "dots-clean-$DISTRO" bash -c '
   set -euo pipefail
   export SUCKLESS_URL=/home/tester/suckless-src
-  ./dots/install.sh --yes --skip aur
+  if [ "$SKIP" = none ]; then ./dots/install.sh --yes; else ./dots/install.sh --yes --skip "$SKIP"; fi
   ./dots/install.sh --only verify --yes
   ~/.local/bin/theme white
   for f in ~/.cache/theme/Xresources ~/pictures/wallpapers/white.png \
