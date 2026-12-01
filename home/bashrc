@@ -124,6 +124,23 @@ alias free='free -h'
 alias watch='watch -c'
 alias ports='ss -tulnp'
 
+alias cpv='rsync -ah --info=progress2'
+alias watchcp='progress -mw'
+mvv() {
+  rsync -ah --info=progress2 --remove-source-files "$@" || return
+  local a
+  for a in "${@:1:$#-1}"; do
+    [[ $a != -* && -d $a ]] && find "$a" -depth -type d -empty -delete
+  done
+  return 0
+}
+diskspeed() {
+  local f="${1:-.}/.diskspeed_test"
+  fio --name=write --rw=write --bs=1M --size="${2:-1G}" --filename="$f" --direct=1 --group_reporting | grep -E 'WRITE:'
+  fio --name=read --rw=read --bs=1M --size="${2:-1G}" --filename="$f" --direct=1 --group_reporting | grep -E 'READ:'
+  rm -f "$f"
+}
+
 alias gs='git status --short'
 alias ga='git add'
 alias gc='git commit'
