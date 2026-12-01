@@ -89,6 +89,12 @@ teardown() {
   grep -q "red '#c26a6a')m\\\\]root" "$REPO_ROOT/home/bashrc"
 }
 
+@test "tmux passes OSC 52 from programs to an outer st, so copies over ssh reach the clipboard" {
+  tmux -L dots-test -f "$REPO_ROOT/config/tmux/tmux.conf" new -d
+  [ "$(tmux -L dots-test show -gv set-clipboard)" = on ]
+  tmux -L dots-test show -s terminal-features | grep -q 'st\*:clipboard'
+}
+
 @test "dunst gets a themed drop-in and dunstrc has no colors" {
   f="$HOME/.config/dunst/dunstrc.d/theme.conf"
   grep -q 'background = "#e8e6e1"' "$f"

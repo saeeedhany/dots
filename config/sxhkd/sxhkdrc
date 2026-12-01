@@ -73,3 +73,7 @@ super + shift + a
 
 super + ctrl + a
     pock archive
+
+# Open a terminal on another machine
+super + r
+    remote

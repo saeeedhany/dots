@@ -65,13 +65,17 @@ FZF_DEFAULT_OPTS="
   --color=marker:$(_theme_hex green '#8aa66a'),spinner:$(_theme_hex fg2 '#7a7373'),header:$(_theme_hex fg1 '#93877c')
   --color=border:$(_theme_hex line '#4e4e4e'),gutter:$(_theme_hex bg '#282828')
 "
-export LS_COLORS BAT_THEME FZF_DEFAULT_COMMAND FZF_DEFAULT_OPTS
+FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
+FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+FZF_ALT_C_OPTS="--preview 'tree -C -L 2 {}'"
+export LS_COLORS BAT_THEME FZF_DEFAULT_COMMAND FZF_DEFAULT_OPTS FZF_CTRL_T_COMMAND FZF_ALT_C_COMMAND FZF_ALT_C_OPTS
 
 HISTCONTROL=ignoreboth:erasedups
 HISTSIZE=50000
 HISTFILESIZE=100000
 HISTTIMEFORMAT='%F %T '
 shopt -s histappend histreedit histverify cmdhist checkwinsize
+shopt -s autocd cdspell dirspell globstar extglob
 
 _Z_DATA=~/.z_data
 _z_last=
@@ -231,6 +235,26 @@ rg_fzf() {
   file=$(rg --files-with-matches --hidden --glob '!.git' -- "$1" |
     fzf --preview "rg --color=always --context 5 -- $(printf '%q' "$1") {}" --preview-window=right:60%:wrap) || return
   "${EDITOR:-nvim}" "$file"
+}
+
+up() {
+  local n="${1:-1}" path=
+  [[ $n =~ ^[0-9]+$ ]] || { echo 'usage: up [levels]'; return 1; }
+  while ((n-- > 0)); do path+=../; done
+  cd -- "${path:-.}" || return
+}
+
+fkill() {
+  local pids
+  pids=$(ps -u "$USER" -o pid=,etime=,comm=,args= | fzf -m --header='tab marks more, enter kills' | awk '{ print $1 }') || return
+  [[ -n $pids ]] && kill "${1:--TERM}" $pids
+}
+
+gsw() {
+  local branch
+  branch=$(git for-each-ref --sort=-committerdate --format='%(refname:short)' refs/heads refs/remotes |
+    grep -v '/HEAD$' | fzf --preview 'git log --oneline --color=always -15 {}') || return
+  git switch "${branch#*/}" 2>/dev/null || git switch "$branch"
 }
 
 ducks() { command du -sh -- * 2>/dev/null | sort -rh | head -n "${1:-10}"; }

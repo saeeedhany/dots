@@ -19,6 +19,8 @@ export REPO_ROOT
 export PATH="$HOME/.local/bin:$PATH"
 
 STEPS=(check packages aur suckless links folders defaults wallpapers fonts theme verify)
+OPTIONAL_STEPS=(server)
+SERVER=0
 SUCKLESS_URL="${SUCKLESS_URL:-https://github.com/saeeedhany/suckless}"
 SUCKLESS_DIR="${SUCKLESS_DIR:-$(dirname "$REPO_ROOT")/suckless}"
 DRY_RUN=0
@@ -35,9 +37,10 @@ usage: ./install.sh [options]
   --only a,b       run only these steps
   --skip a,b       run every step except these
   --all            install the full snapshot (packages/all-*.txt) instead of the curated lists
+  --server         also make this machine a home server (sshd, docker, lid, ~/git)
   --dry-run        print what would happen, change nothing
   --yes            don't ask for confirmation
-steps: ${STEPS[*]}
+steps: ${STEPS[*]}, and on request: ${OPTIONAL_STEPS[*]}
 EOF
 }
 
@@ -155,6 +158,50 @@ step_verify() {
   ok "everything is in place"
 }
 
+root_write() {
+  local file="$1" content="$2"
+  if is_dry_run; then
+    printf '[dry-run] write %s\n' "$file"
+    return 0
+  fi
+  sudo mkdir -p "$(dirname "$file")"
+  printf '%s\n' "$content" | sudo tee "$file" >/dev/null
+}
+
+enable_service() {
+  if [[ "$(pkg_distro)" == void ]]; then
+    [[ -e "/var/service/$1" ]] || run_cmd "enable the $1 service" sudo ln -s "/etc/sv/$1" "/var/service/$1"
+  else
+    run_cmd "enable the $1 service" sudo systemctl enable --now "$1"
+  fi
+}
+
+step_server() {
+  local sshd=sshd logind=/etc/systemd/logind.conf.d/server.conf
+  [[ "$(pkg_distro)" == void ]] && logind=/etc/elogind/logind.conf.d/server.conf
+  pkg_install_native "$REPO_ROOT/packages/server.txt"
+  enable_service "$sshd"
+  enable_service docker
+  id -nG "$USER" | grep -qw docker || run_cmd "add $USER to the docker group" sudo usermod -aG docker "$USER"
+  if [[ -s "$HOME/.ssh/authorized_keys" ]]; then
+    root_write /etc/ssh/sshd_config.d/key-only.conf $'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no'
+    run_cmd "check the sshd config" sudo sshd -t
+  else
+    warn "no key in ~/.ssh/authorized_keys: password logins stay on; run ssh-copy-id from your machine, then this step again"
+  fi
+  root_write "$logind" $'[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\nHandleLidSwitchDocked=ignore'
+  if [[ "$(pkg_distro)" == void ]] && ! grep -qs 'power_save off' /etc/rc.local; then
+    if is_dry_run; then
+      printf '[dry-run] keep wifi awake from /etc/rc.local\n'
+    else
+      printf '%s\n' 'for w in /sys/class/net/*/wireless; do iw dev "$(basename "${w%/wireless}")" set power_save off; done' |
+        sudo tee -a /etc/rc.local >/dev/null
+    fi
+  fi
+  run_cmd "mkdir ~/git" mkdir -p "$HOME/git"
+  info "sshd and lid changes apply after: sudo sv restart sshd (void) or a reboot"
+}
+
 # ── main ───────────────────────────────────────────────────────────────────
 
 in_list() { [[ ",$2," == *",$1,"* ]]; }
@@ -166,6 +213,7 @@ main() {
       --only)    ONLY="${2:?--only needs steps}"; shift ;;
       --skip)    SKIP="${2:?--skip needs steps}"; shift ;;
       --all)     ALL=1 ;;
+      --server)  SERVER=1 ;;
       --dry-run) DRY_RUN=1 ;;
       --yes)     YES=1 ;;
       -h|--help) usage; exit 0 ;;
@@ -174,13 +222,14 @@ main() {
     shift
   done
 
-  local s
+  local s known=("${STEPS[@]}" "${OPTIONAL_STEPS[@]}")
   for s in ${ONLY//,/ } ${SKIP//,/ }; do
-    in_list "$s" "$(IFS=,; echo "${STEPS[*]}")" || { usage; die "unknown step: $s"; }
+    in_list "$s" "$(IFS=,; echo "${known[*]}")" || { usage; die "unknown step: $s"; }
   done
 
-  local run=()
-  for s in "${STEPS[@]}"; do
+  local run=() all=("${STEPS[@]}")
+  [[ "$SERVER" -eq 1 || ",$ONLY," == *,server,* ]] && all+=(server)
+  for s in "${all[@]}"; do
     [[ -n "$ONLY" ]] && ! in_list "$s" "$ONLY" && continue
     [[ -n "$SKIP" ]] && in_list "$s" "$SKIP" && continue
     run+=("$s")

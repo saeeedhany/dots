@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+usage() { echo "usage: git server <host> [name]   keep this repo on host as git/<name>.git and push to it"; }
+case "${1:-}" in ""|-h|--help) usage; [ -n "${1:-}" ]; exit ;; esac
+host="$1"
+top="$(git rev-parse --show-toplevel)"
+name="${2:-$(basename "$top")}"
+ssh "$host" "git init -q --bare 'git/$name.git'"
+if git remote get-url "$host" >/dev/null 2>&1; then
+	git remote set-url "$host" "$host:git/$name.git"
+else
+	git remote add "$host" "$host:git/$name.git"
+fi
+git push -q --all "$host"
+echo "$host:git/$name.git has every branch; git push $host sends more"

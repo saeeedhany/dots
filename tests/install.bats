@@ -72,6 +72,46 @@ teardown() { teardown_fake_home; }
   [ ! -e "$BATS_TEST_TMPDIR/snap/all-native.txt" ]
 }
 
+@test "a normal install never runs the server step" {
+  run "$REPO_ROOT/install.sh" --dry-run --yes
+  [[ "$output" != *"== server"* ]]
+}
+
+@test "--server adds the server step after verify" {
+  run "$REPO_ROOT/install.sh" --dry-run --yes --server
+  [ "$status" -eq 0 ]
+  order=$(printf '%s\n' "$output" | grep -oE '== [a-z]+' | cut -c4- | tail -2 | paste -sd' ')
+  [ "$order" = "verify server" ]
+}
+
+@test "server on void: sshd and docker under runit, key only ssh, lid ignored, wifi awake, ~/git" {
+  mkdir -p "$HOME/.ssh" && echo 'ssh-ed25519 AAAA x' > "$HOME/.ssh/authorized_keys"
+  DOTS_DISTRO=void run "$REPO_ROOT/install.sh" --dry-run --yes --only server
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"xbps-install -S"*"openssh"*"docker"* || "$output" != *"xbps-install"* ]]
+  [[ "$output" == *"write /etc/ssh/sshd_config.d/key-only.conf"* ]]
+  [[ "$output" == *"check the sshd config"* ]]
+  [[ "$output" == *"write /etc/elogind/logind.conf.d/server.conf"* ]]
+  [[ "$output" == *"mkdir ~/git"* ]]
+}
+
+@test "server on arch uses systemd and its logind drop-in" {
+  mkdir -p "$HOME/.ssh" && echo 'ssh-ed25519 AAAA x' > "$HOME/.ssh/authorized_keys"
+  DOTS_DISTRO=arch run "$REPO_ROOT/install.sh" --dry-run --yes --only server
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"enable the sshd service"* ]]
+  [[ "$output" == *"enable the docker service"* ]]
+  [[ "$output" == *"write /etc/systemd/logind.conf.d/server.conf"* ]]
+  [[ "$output" != *"rc.local"* ]]
+}
+
+@test "server keeps password logins on when no key is installed yet, so nobody is locked out" {
+  DOTS_DISTRO=void run "$REPO_ROOT/install.sh" --dry-run --yes --only server
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"key-only.conf"* ]]
+  [[ "$output" == *"ssh-copy-id"* ]]
+}
+
 @test "an unknown flag exits non-zero with usage" {
   run "$REPO_ROOT/install.sh" --bogus
   [ "$status" -ne 0 ]

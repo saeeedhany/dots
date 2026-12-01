@@ -1,0 +1,35 @@
+#!/bin/sh
+if [ -n "${1:-}" ]; then
+	exec ssh "$1" '$HOME/.local/bin/health'
+fi
+
+sys="${HEALTH_SYS:-/sys}"
+proc="${HEALTH_PROC:-/proc}"
+
+human() {
+	awk -v k="$1" 'BEGIN { split("K M G T", u); i = 1; while (k >= 1024 && i < 4) { k /= 1024; i++ } printf (k < 10 ? "%.1f%s" : "%.0f%s"), k, u[i] }'
+}
+
+up=$(cut -d. -f1 "$proc/uptime")
+printf '%-8s up %dd %dh %dm, load %s\n' "$(hostname)" $((up / 86400)) $((up % 86400 / 3600)) $((up % 3600 / 60)) \
+	"$(cut -d' ' -f1-3 "$proc/loadavg")"
+
+total=$(awk '/^MemTotal:/ { print $2 }' "$proc/meminfo")
+avail=$(awk '/^MemAvailable:/ { print $2 }' "$proc/meminfo")
+printf '%-8s %s used of %s\n' memory "$(human $((total - avail)))" "$(human "$total")"
+
+df -Pk / | awk 'NR == 2 { print $3, $2, $5 }' | while read -r used size pct; do
+	printf '%-8s %s used of %s (%s)\n' disk "$(human "$used")" "$(human "$size")" "$pct"
+done
+
+t=$(cat "$sys"/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -1)
+[ -n "$t" ] && printf '%-8s %d°C\n' temp $((t / 1000))
+
+for b in "$sys"/class/power_supply/BAT*; do
+	[ -r "$b/capacity" ] || continue
+	printf '%-8s %s%% %s\n' battery "$(cat "$b/capacity")" "$(tr '[:upper:]' '[:lower:]' < "$b/status")"
+done
+
+if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
+	printf '%-8s %s running\n' docker "$(docker ps -q | wc -l)"
+fi

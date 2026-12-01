@@ -1,0 +1,39 @@
+#!/bin/sh
+usage() {
+	cat <<'USAGE'
+usage: rmount <host>      mount the home folder of host at ~/remote/<host>
+       rmount -u <host>   unmount it
+       rmount             list what is mounted
+USAGE
+}
+
+dir() { printf '%s/remote/%s\n' "$HOME" "$1"; }
+
+case "${1:-}" in
+	"")
+		mount -t fuse.sshfs | awk '{ print $1, "on", $3 }'
+		;;
+	-h|--help)
+		usage
+		;;
+	-u)
+		[ -n "${2:-}" ] || { usage >&2; exit 2; }
+		d="$(dir "$2")"
+		mountpoint -q "$d" || { echo "rmount: $2 is not mounted" >&2; exit 1; }
+		fusermount3 -u "$d" && rmdir "$d"
+		;;
+	-*)
+		usage >&2
+		exit 2
+		;;
+	*)
+		d="$(dir "$1")"
+		if mountpoint -q "$d"; then
+			echo "rmount: $1 is already at $d"
+			exit 0
+		fi
+		mkdir -p "$d"
+		sshfs "$1:" "$d" -o reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,idmap=user,follow_symlinks || { rmdir "$d"; exit 1; }
+		echo "$1 is at $d"
+		;;
+esac

@@ -57,3 +57,10 @@ nv() { nvim --headless -c "lua io.write($1)" -c 'qa!' 2>/dev/null; }
   [ "$(nv 'require("snacks.picker.config").get().win.input.keys["<C-J>"][1]')" = "list_down" ]
   [ "$(nv 'require("snacks.picker.config").get().win.input.keys["<C-K>"][1]')" = "list_up" ]
 }
+
+@test "over ssh nvim yanks through OSC 52 and pastes its own register" {
+  [ "$(SSH_TTY=/dev/pts/9 nv 'vim.g.clipboard and vim.g.clipboard.name or "none"')" = osc52 ]
+  [ "$(unset SSH_TTY; nv 'vim.g.clipboard and vim.g.clipboard.name or "none"')" = none ]
+  out=$(SSH_TTY=/dev/pts/9 nvim --headless -c 'call setreg("\"", "kept")' -c 'lua io.write(vim.g.clipboard.paste["+"]()[1][1])' -c 'qa!' 2>/dev/null)
+  [ "$out" = kept ]
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+hosts() {
+	awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!]/) print $i }' \
+		"$HOME/.ssh/config" 2>/dev/null | sort -u
+}
+host="${1:-$(hosts | dmenu -p ssh)}"
+[ -n "$host" ] || exit 0
+exec st -t "$host" -e ssh -t "$host" 'command -v tmux >/dev/null && exec tmux new -A -s main; exec "$SHELL" -l'

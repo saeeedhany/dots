@@ -55,6 +55,18 @@ vim.opt.undolevels = 10000            -- Maximum number of undo levels
 
 -- Clipboard
 vim.opt.clipboard = "unnamedplus"     -- Use system clipboard
+if vim.env.SSH_TTY then
+    local osc52 = require("vim.ui.clipboard.osc52")
+    local function paste()
+        return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+    end
+    -- yanks over ssh reach the local clipboard; st cannot answer an OSC 52 read
+    vim.g.clipboard = {
+        name = "osc52",
+        copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+        paste = { ["+"] = paste, ["*"] = paste },
+    }
+end
 
 -- Mouse
 vim.opt.mouse = "a"                   -- Enable mouse support in all modes
