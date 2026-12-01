@@ -1,21 +1,44 @@
 #!/bin/sh
 proc="${RECORD_PROC:-/proc}"
+now=$(date +%s)
+
+since_boot() {
+	awk -v hz="$(getconf CLK_TCK)" -v up="$(cut -d' ' -f1 "$proc/uptime")" -v now="$now" \
+		'{ sub(/.*\) /, ""); printf "%d", now - int(up - $20 / hz) }' "$1/stat" 2>/dev/null
+}
+
+show() {
+	start="$1"
+	if [ -n "$start" ] && [ "$start" -gt 0 ] && [ "$start" -le "$now" ]; then
+		s=$((now - start))
+		if [ "$s" -ge 3600 ]; then
+			t=$(printf '%d:%02d:%02d' $((s / 3600)) $((s % 3600 / 60)) $((s % 60)))
+		else
+			t=$(printf '%d:%02d' $((s / 60)) $((s % 60)))
+		fi
+		echo "[󰑊 REC $t]"
+	else
+		echo "[󰑊 REC]"
+	fi
+	exit 0
+}
+
 for d in "$proc"/[0-9]*; do
 	read -r comm 2>/dev/null < "$d/comm" || continue
 	case "$comm" in
 	obs)
 		for f in "$d"/fd/*; do
-			case "$(readlink "$f" 2>/dev/null)" in
-			*.mkv|*.mp4|*.mov|*.flv|*.ts|*.webm|*.m4v) echo "● rec"; exit 0 ;;
+			file=$(readlink "$f" 2>/dev/null)
+			case "$file" in
+			*.mkv|*.mp4|*.mov|*.flv|*.ts|*.webm|*.m4v) show "$(stat -c %W "$file" 2>/dev/null)" ;;
 			esac
 		done
 		;;
 	ffmpeg)
-		tr '\0' ' ' < "$d/cmdline" 2>/dev/null | grep -qE 'x11grab|kmsgrab' && { echo "● rec"; exit 0; }
+		tr '\0' ' ' < "$d/cmdline" 2>/dev/null | grep -qE 'x11grab|kmsgrab' && show "$(since_boot "$d")"
 		;;
 	simplescreenrec|peek|vokoscreenNG|kooha|recordmydesktop|wf-recorder)
-		echo "● rec"
-		exit 0
+		show "$(since_boot "$d")"
 		;;
 	esac
 done

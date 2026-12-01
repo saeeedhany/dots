@@ -33,4 +33,4 @@ if [ -n "$last" ]; then
 	line="$line, bak $(ago "$last")"
 	[ $(( $(date +%s) - last )) -gt 172800 ] && line="$line!"
 fi
-echo "$line"
+echo "[$line]"
