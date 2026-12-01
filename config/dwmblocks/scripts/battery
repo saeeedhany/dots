@@ -1,10 +1,10 @@
 #!/bin/bash
-for b in /sys/class/power_supply/BAT*; do
+for b in "${POWER_SUPPLY:-/sys/class/power_supply}"/BAT*; do
   [[ -r $b/capacity ]] || continue
   cap=$(<"$b/capacity")
   case $(<"$b/status") in
     Charging) echo "$cap% chg" ;;
-    *) echo "$cap%" ;;
+    *) if ((cap <= 20)); then printf '\003%s%%\001\n' "$cap"; else echo "$cap%"; fi ;;
   esac
   exit 0
 done

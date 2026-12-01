@@ -39,6 +39,9 @@ render_xresources() {
     printf 'dwm.selbordercolor: %s\n' "$line2"
     printf 'dwm.normfgcolor: %s\n' "$fg1"
     printf 'dwm.selfgcolor: %s\n' "$fg"
+    printf 'dwm.accentcolor: %s\n' "$accent"
+    printf 'dwm.redcolor: %s\n' "$red"
+    printf 'dwm.dimcolor: %s\n' "$fg3"
     printf 'st.background: %s\n' "$bg"
     printf 'st.foreground: %s\n' "$fg"
     printf 'st.cursorColor: %s\n' "$cursor"
@@ -73,8 +76,8 @@ reload_xresources() {
   [[ "${THEME_X:-0}" == 1 ]] || return 0
   xrdb -merge "$HOME/.cache/theme/Xresources"
   if [[ -n "$(signal_patched dwm normbgcolor HUP)" ]]; then
-    # dwm acts on SIGHUP at its next X event: re-set the bar text to send one
-    xsetroot -name "$(xprop -root WM_NAME 2>/dev/null | sed -n 's/^WM_NAME([A-Z0-9_]*) = "\(.*\)"$/\1/p')"
+    # dwm acts on SIGHUP at its next X event: touch a root property to send one
+    xprop -root -f _DOTS_WAKE 8s -set _DOTS_WAKE "$(date +%s%N)"
   fi
   signal_patched st cursorColor USR1 >/dev/null
   signal_patched note note.background USR1 >/dev/null

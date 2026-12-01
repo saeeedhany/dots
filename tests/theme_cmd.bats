@@ -19,6 +19,9 @@ teardown() { teardown_fake_home; }
   grep -qx 'dmenu.selforeground: #cdd3de' "$HOME/.cache/theme/Xresources"
   grep -qx 'dwm.normbordercolor: #3a4354' "$HOME/.cache/theme/Xresources"
   grep -qx 'dwm.selbordercolor: #454f63' "$HOME/.cache/theme/Xresources"
+  grep -qx "dwm.accentcolor: $(sed -n 's/^accent=//p' "$REPO_ROOT/themes/blue")" "$HOME/.cache/theme/Xresources"
+  grep -qx "dwm.redcolor: $(sed -n 's/^red=//p' "$REPO_ROOT/themes/blue")" "$HOME/.cache/theme/Xresources"
+  grep -qx "dwm.dimcolor: $(sed -n 's/^fg3=//p' "$REPO_ROOT/themes/blue")" "$HOME/.cache/theme/Xresources"
   grep -qx 'dmenu.bordercolor: #454f63' "$HOME/.cache/theme/Xresources"
   grep -qx 'bg=#1b1f27' "$HOME/.cache/theme/colors.sh"
   grep -qx 'THEME=blue' "$HOME/.cache/theme/colors.sh"
@@ -89,7 +92,7 @@ fake_session() {
   for c in xrdb feh xsetroot pkill; do
     printf '#!/bin/sh\necho "%s $*" >> "%s"\n' "$c" "$log" > "$stubs/$c"
   done
-  printf '#!/bin/sh\necho "WM_NAME(UTF8_STRING) = \\"bar text\\""\n' > "$stubs/xprop"
+  printf '#!/bin/sh\necho "xprop $*" >> "%s"\n' "$log" > "$stubs/xprop"
   # what is installed on disk: always the patched builds
   printf 'normbgcolor cursorColor' > "$stubs/dwm"; cp "$stubs/dwm" "$stubs/st"
   # what is running: $1 = patched|unpatched
@@ -105,14 +108,15 @@ fake_session() {
   chmod +x "$stubs"/*
 }
 
-@test "with X, a running patched dwm gets SIGHUP then an X event; st gets USR1" {
+@test "with X, a running patched dwm gets SIGHUP then an X event that leaves the bar text alone; st gets USR1" {
   fake_session patched
   DISPLAY=:42 PATH="$stubs:$PATH" run "$REPO_ROOT/theme" grey
   [ "$status" -eq 0 ]
   sleep 0.3
   ! kill -0 "$DWM_PID" 2>/dev/null
   ! kill -0 "$ST_PID" 2>/dev/null
-  grep -q 'xsetroot -name bar text' "$log"
+  grep -q '^xprop -root -f _DOTS_WAKE 8s -set _DOTS_WAKE [0-9]' "$log"
+  grep -q 'xsetroot -name' "$log" && return 1
   grep -q '^pkill' "$log" && return 1; true
 }
 

@@ -18,6 +18,14 @@ cpu() { HWMON="$HW" "$REPO_ROOT/config/dwmblocks/scripts/cpu_temp.sh"; }
   [ "$(cpu)" = "48°C" ]
 }
 
+@test "the cpu turns red at 85°C and above" {
+  echo k10temp > "$HW/hwmon1/name"
+  echo 84999 > "$HW/hwmon1/temp1_input"
+  [ "$(cpu)" = "84°C" ]
+  echo 85000 > "$HW/hwmon1/temp1_input"
+  [ "$(cpu)" = $'\00385°C\001' ]
+}
+
 @test "intel's coretemp works the same way" {
   echo coretemp > "$HW/hwmon1/name"
   echo 61000 > "$HW/hwmon1/temp1_input"

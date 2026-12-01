@@ -63,7 +63,7 @@ dwm_keys() {
     }
     BEGIN { modname = "super" }
     /^#define MODKEY/ { modname = ($3 == "Mod1Mask") ? "alt" : "super" }
-    /tags\[\] *=/ { t = $0; ntags = gsub(/"[^"]*"/, "", t) }
+    /tags\[\] *=/ { t = $0; sub(/.*\{/, "", t); sub(/\}.*/, "", t); ntags = split(t, parts, ",") }
     /layouts\[\] *=/ { inl = 1; nl = 0; next }
     inl && /^};/ { inl = 0 }
     inl && match($0, /"[^"]*"/) {

@@ -36,7 +36,7 @@ reload() {
         :
       elif dwm_restartable "/proc/$pid/exe"; then
         kill -USR1 "$pid"
-        xsetroot -name "$(xprop -root WM_NAME 2>/dev/null | sed -n 's/^WM_NAME([A-Z0-9_]*) = "\(.*\)"$/\1/p')"
+        xprop -root -f _DOTS_WAKE 8s -set _DOTS_WAKE "$(date +%s%N)"
         info "dwm: restarted into the new build, every window kept its tag"
       else
         info "dwm: press super ctrl shift q once to restart into the new build. this one time open windows move to the current tag; from then on suckless restarts dwm for you and windows keep their tags"

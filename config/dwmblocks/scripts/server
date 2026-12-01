@@ -27,10 +27,13 @@ else
 	check > "$state"
 fi
 
-line="$host $(cat "$state" 2>/dev/null || echo ...)"
+status=$(cat "$state" 2>/dev/null || echo ...)
+line="$host $status"
+color='\002'
+[ "$status" = down ] && color='\003'
 last=$(cat "$cache/backup/last" 2>/dev/null)
 if [ -n "$last" ]; then
 	line="$line, bak $(ago "$last")"
-	[ $(( $(date +%s) - last )) -gt 172800 ] && line="$line!"
+	[ $(( $(date +%s) - last )) -gt 172800 ] && { line="$line!"; color='\003'; }
 fi
-echo "[$line]"
+printf "$color[%s]\001\n" "$line"

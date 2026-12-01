@@ -35,7 +35,7 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   [ -z "$(rec)" ]
   mkdir -p "$HOME/videos" && : > "$HOME/videos/now.mkv"
   ln -s "$HOME/videos/now.mkv" "$P/200/fd/4"
-  [[ "$(rec)" == "[$R REC 0:0"[0-9]"]" ]]
+  [[ "$(rec)" == $'\003'"[$R REC 0:0"[0-9]"]"$'\001' ]]
 }
 
 @test "ffmpeg grabbing the screen shows rec, ffmpeg converting a file does not" {
@@ -44,31 +44,31 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   [ -z "$(rec)" ]
   printf 'ffmpeg\0-f\0x11grab\0-i\0:0\0out.mkv\0' > "$P/200/cmdline"
   started ffmpeg 133
-  [ "$(rec)" = "[$R REC 2:13]" ]
+  [ "$(rec)" = $'\003'"[$R REC 2:13]"$'\001' ]
 }
 
 @test "a dedicated screen recorder running shows rec" {
   echo simplescreenrec > "$P/200/comm"
   started simplescreenrec 3725
-  [ "$(rec)" = "[$R REC 1:02:05]" ]
+  [ "$(rec)" = $'\003'"[$R REC 1:02:05]"$'\001' ]
 }
 
 @test "a recording whose start is unknown still shows REC, without a time" {
   echo obs > "$P/200/comm"
   ln -s "/gone/video.mkv" "$P/200/fd/4"
-  [ "$(rec)" = "[$R REC]" ]
+  [ "$(rec)" = $'\003'"[$R REC]"$'\001' ]
 }
 
 @test "the server block shows chips up with its temperature" {
   printf '#!/bin/sh\necho 41000\n' > "$FAKE/ssh"
   chmod +x "$FAKE/ssh"
-  [ "$(srv)" = "[chips up 41°C]" ]
+  [ "$(srv)" = $'\002[chips up 41°C]\001' ]
 }
 
 @test "an unreachable server shows down" {
   printf '#!/bin/sh\nexit 255\n' > "$FAKE/ssh"
   chmod +x "$FAKE/ssh"
-  [ "$(srv)" = "[chips down]" ]
+  [ "$(srv)" = $'\003[chips down]\001' ]
 }
 
 @test "the server block adds the backup age, and marks it after two days" {
@@ -76,9 +76,9 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   chmod +x "$FAKE/ssh"
   mkdir -p "$HOME/.cache/backup"
   echo $(( $(date +%s) - 3 * 3600 )) > "$HOME/.cache/backup/last"
-  [ "$(srv)" = "[chips up 41°C, bak 3h]" ]
+  [ "$(srv)" = $'\002[chips up 41°C, bak 3h]\001' ]
   echo $(( $(date +%s) - 3 * 86400 )) > "$HOME/.cache/backup/last"
-  [ "$(srv)" = "[chips up 41°C, bak 3d!]" ]
+  [ "$(srv)" = $'\003[chips up 41°C, bak 3d!]\001' ]
 }
 
 @test "on the server itself, or without that host in ssh config, the block hides" {
@@ -95,4 +95,17 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   start=$(date +%s)
   srv >/dev/null
   [ $(( $(date +%s) - start )) -lt 2 ]
+}
+
+bat() { POWER_SUPPLY="$BATS_TEST_TMPDIR/ps" "$REPO_ROOT/config/dwmblocks/scripts/battery"; }
+
+@test "battery turns red at 20% or less when not charging, and stays plain while charging" {
+  mkdir -p "$BATS_TEST_TMPDIR/ps/BAT0"
+  echo Discharging > "$BATS_TEST_TMPDIR/ps/BAT0/status"
+  echo 21 > "$BATS_TEST_TMPDIR/ps/BAT0/capacity"
+  [ "$(bat)" = "21%" ]
+  echo 20 > "$BATS_TEST_TMPDIR/ps/BAT0/capacity"
+  [ "$(bat)" = $'\00320%\001' ]
+  echo Charging > "$BATS_TEST_TMPDIR/ps/BAT0/status"
+  [ "$(bat)" = "20% chg" ]
 }

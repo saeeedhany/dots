@@ -16,9 +16,9 @@ show() {
 		else
 			t=$(printf '%d:%02d' $((s / 60)) $((s % 60)))
 		fi
-		echo "[󰑊 REC $t]"
+		printf '\003[󰑊 REC %s]\001\n' "$t"
 	else
-		echo "[󰑊 REC]"
+		printf '\003[󰑊 REC]\001\n'
 	fi
 	exit 0
 }
