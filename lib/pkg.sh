@@ -56,6 +56,11 @@ pkg_install_aur() {
   run_cmd "yay -S ${pkgs[*]}" yay -S --needed --noconfirm "${pkgs[@]}"
 }
 
+pkg_void_update() {
+  run_cmd "update xbps" sudo xbps-install -Syu xbps
+  run_cmd "update the system" sudo xbps-install -Syu
+}
+
 pkg_void_services() {
   local s conf
   for s in dbus elogind; do

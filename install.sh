@@ -60,6 +60,7 @@ step_packages() {
     [[ "$(pkg_distro)" == void ]] && list="$REPO_ROOT/packages/all-void.txt"
     [[ -f "$list" ]] || die "no snapshot at $list: run ./sync.sh --apply on a $(pkg_distro) machine first"
   fi
+  [[ "$(pkg_distro)" == void ]] && pkg_void_update
   pkg_install_native "$list"
   [[ "$(pkg_distro)" == void ]] && pkg_void_services
   return 0

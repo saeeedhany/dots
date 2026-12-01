@@ -37,6 +37,8 @@ teardown() { teardown_fake_home; }
   [ "$status" -eq 0 ]
   [[ "$output" == *"distro: void"* ]]
   [[ "$output" == *"xbps-install -S base-devel"* ]]
+  order=$(printf '%s\n' "$output" | grep -oE 'update xbps|update the system|xbps-install -S base-devel' | paste -sd,)
+  [ "$order" = "update xbps,update the system,xbps-install -S base-devel" ]
   [[ "$output" != *"pacman -S"* ]]
   [[ "$output" != *"yay"* ]]
   [[ "$output" == *"enable the dbus service"* || ! -d /var/service ]]
