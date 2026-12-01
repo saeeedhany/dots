@@ -61,6 +61,11 @@ render_xresources() {
     printf 'note.color4: %s\n' "$(tint "$bg3" "$red")"
     printf 'note.foreground: %s\n' "$fg"
     printf 'note.cursor: %s\n' "$cursor"
+    printf 'pock.background: %s\n' "$bg"
+    printf 'pock.foreground: %s\n' "$fg"
+    printf 'pock.dim: %s\n' "$fg1"
+    printf 'pock.accent: %s\n' "$accent"
+    printf 'pock.border: %s\n' "$line2"
   } > "$HOME/.cache/theme/Xresources"
 }
 
@@ -73,4 +78,7 @@ reload_xresources() {
   fi
   signal_patched st cursorColor USR1 >/dev/null
   signal_patched note note.background USR1 >/dev/null
+  if command -v pock >/dev/null && pgrep -x pock >/dev/null; then
+    pock reload >/dev/null 2>&1 || true
+  fi
 }
