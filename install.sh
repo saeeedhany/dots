@@ -37,7 +37,7 @@ usage: ./install.sh [options]
   --only a,b       run only these steps
   --skip a,b       run every step except these
   --all            install the full snapshot (packages/all-*.txt) instead of the curated lists
-  --server         also make this machine a home server (sshd, docker, lid, ~/git)
+  --server         also make this machine a home server (sshd, docker, tailscale, lid, ~/git)
   --dry-run        print what would happen, change nothing
   --yes            don't ask for confirmation
 steps: ${STEPS[*]}, and on request: ${OPTIONAL_STEPS[*]}
@@ -182,6 +182,7 @@ step_server() {
   pkg_install_native "$REPO_ROOT/packages/server.txt"
   enable_service "$sshd"
   enable_service docker
+  enable_service tailscaled
   id -nG "$USER" | grep -qw docker || run_cmd "add $USER to the docker group" sudo usermod -aG docker "$USER"
   if [[ -s "$HOME/.ssh/authorized_keys" ]]; then
     root_write /etc/ssh/sshd_config.d/key-only.conf $'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no'
@@ -199,6 +200,7 @@ step_server() {
     fi
   fi
   run_cmd "mkdir ~/git" mkdir -p "$HOME/git"
+  tailscale status >/dev/null 2>&1 || info "join your tailnet so it is reachable away from home: sudo tailscale up"
   info "sshd and lid changes apply after: sudo sv restart sshd (void) or a reboot"
 }
 

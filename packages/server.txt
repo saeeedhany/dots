@@ -2,3 +2,4 @@ openssh
 docker
 docker-compose
 iw
+tailscale

@@ -101,6 +101,7 @@ teardown() { teardown_fake_home; }
   [ "$status" -eq 0 ]
   [[ "$output" == *"enable the sshd service"* ]]
   [[ "$output" == *"enable the docker service"* ]]
+  [[ "$output" == *"enable the tailscaled service"* ]]
   [[ "$output" == *"write /etc/systemd/logind.conf.d/server.conf"* ]]
   [[ "$output" != *"rc.local"* ]]
 }
