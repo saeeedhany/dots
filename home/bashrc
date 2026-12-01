@@ -22,7 +22,19 @@ _git_branch() {
   printf ' %s' "$branch"
 }
 
-PS1="\[\e[38;2;$(_theme_rgb fg '#ccc3b8')m\]\w\[\e[38;2;$(_theme_rgb fg2 '#7a7373')m\]\$(_git_branch) \[\e[38;2;$(_theme_rgb accent '#c8a46b')m\]❯\[\e[0m\] "
+_c_ok=$'\e[38;2;'"$(_theme_rgb accent '#c8a46b')m"
+_c_err=$'\e[38;2;'"$(_theme_rgb red '#c26a6a')m"
+_mark=$_c_ok
+_prompt_status() { if (($1)); then _mark=$_c_err; else _mark=$_c_ok; fi; }
+
+_prompt_host=
+_prompt_title=
+if [[ -n $SSH_CONNECTION ]]; then
+  _prompt_host="\[\e[1;38;2;$(_theme_rgb blue '#7b99a8')m\]\h\[\e[0m\] "
+  _prompt_title='\h: '
+fi
+
+PS1="\[\e]0;$_prompt_title\w\a\]$_prompt_host\[\e[38;2;$(_theme_rgb fg '#ccc3b8')m\]\w\[\e[38;2;$(_theme_rgb fg2 '#7a7373')m\]\$(_git_branch) \[\${_mark}\]❯\[\e[0m\] "
 PS2="\[\e[38;2;$(_theme_rgb fg2 '#7a7373')m\]❯\[\e[0m\] "
 
 LS_COLORS="di=1;38;2;$(_theme_rgb blue '#7b99a8'):fi=0;38;2;$(_theme_rgb fg '#ccc3b8'):ln=0;38;2;$(_theme_rgb color6 '#7fa39a'):ex=1;38;2;$(_theme_rgb accent '#c8a46b')"
@@ -210,6 +222,6 @@ ducks() { command du -sh -- * 2>/dev/null | sort -rh | head -n "${1:-10}"; }
 [[ -r /usr/share/fzf/key-bindings.bash ]] && . /usr/share/fzf/key-bindings.bash
 [[ -r /usr/share/fzf/completion.bash ]] && . /usr/share/fzf/completion.bash
 
-PROMPT_COMMAND='_z_track; history -a; history -c; history -r'
+PROMPT_COMMAND='_prompt_status $?; _z_track; history -a; history -c; history -r'
 
 [[ -r ~/.config/local.bash ]] && . ~/.config/local.bash

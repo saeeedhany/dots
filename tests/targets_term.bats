@@ -46,6 +46,27 @@ teardown() {
   [[ "$output" == *"38;2;204;195;184"* ]]
 }
 
+@test "over ssh the prompt starts with the host name in the theme blue" {
+  ln -s "$REPO_ROOT/home/bashrc" "$HOME/.bashrc"
+  SSH_CONNECTION="1.2.3.4 5 6.7.8.9 22" run bash -ic 'printf "%s" "$PS1"' 2>/dev/null
+  blue=$(sed -n 's/^blue=#//p' "$HOME/.cache/theme/colors.sh")
+  rgb=$(printf '%d;%d;%d' "0x${blue:0:2}" "0x${blue:2:2}" "0x${blue:4:2}")
+  [[ "$output" == *"\\e]0;\\h: \\w"* ]]
+  [[ "$output" == *"1;38;2;$rgb"*'\h'* ]]
+}
+
+@test "a local prompt shows no host name" {
+  ln -s "$REPO_ROOT/home/bashrc" "$HOME/.bashrc"
+  run env -u SSH_CONNECTION bash -ic 'printf "%s" "$PS1"' 2>/dev/null
+  [[ "$output" != *'\h'* ]]
+}
+
+@test "the prompt mark turns red after a failed command and back after a good one" {
+  ln -s "$REPO_ROOT/home/bashrc" "$HOME/.bashrc"
+  run bash -ic '_prompt_status 1; a=$_mark; _prompt_status 0; b=$_mark; [ "$a" = "$_c_err" ] && [ "$b" = "$_c_ok" ] && [ "$a" != "$b" ] && echo yes' 2>/dev/null
+  [[ "$output" == *yes ]]
+}
+
 @test "dunst gets a themed drop-in and dunstrc has no colors" {
   f="$HOME/.config/dunst/dunstrc.d/theme.conf"
   grep -q 'background = "#e8e6e1"' "$f"
