@@ -18,6 +18,11 @@ link_map() {
     name="$(basename "$p")"
     printf 'bin/%s\t%s\n' "$name" "$HOME/.local/bin/$name"
   done
+  for p in "$REPO_ROOT"/systemd/*; do
+    [[ -f "$p" ]] || continue
+    name="$(basename "$p")"
+    printf 'systemd/%s\t%s\n' "$name" "$HOME/.config/systemd/user/$name"
+  done
   printf 'theme\t%s\n' "$HOME/.local/bin/theme"
 }
 

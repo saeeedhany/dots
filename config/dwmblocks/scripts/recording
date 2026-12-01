@@ -1,0 +1,21 @@
+#!/bin/sh
+proc="${RECORD_PROC:-/proc}"
+for d in "$proc"/[0-9]*; do
+	read -r comm 2>/dev/null < "$d/comm" || continue
+	case "$comm" in
+	obs)
+		for f in "$d"/fd/*; do
+			case "$(readlink "$f" 2>/dev/null)" in
+			*.mkv|*.mp4|*.mov|*.flv|*.ts|*.webm|*.m4v) echo "● rec"; exit 0 ;;
+			esac
+		done
+		;;
+	ffmpeg)
+		tr '\0' ' ' < "$d/cmdline" 2>/dev/null | grep -qE 'x11grab|kmsgrab' && { echo "● rec"; exit 0; }
+		;;
+	simplescreenrec|peek|vokoscreenNG|kooha|recordmydesktop|wf-recorder)
+		echo "● rec"
+		exit 0
+		;;
+	esac
+done

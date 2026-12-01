@@ -1,0 +1,36 @@
+#!/bin/sh
+host="${1:-chips}"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+state="$cache/server.$host"
+[ "$(hostname)" = "$host" ] && exit 0
+grep -qiE "^host .*\b$host\b" "$HOME/.ssh/config" 2>/dev/null || exit 0
+
+ago() {
+	s=$(( $(date +%s) - $1 ))
+	if [ "$s" -ge 86400 ]; then echo "$((s / 86400))d"
+	elif [ "$s" -ge 3600 ]; then echo "$((s / 3600))h"
+	else echo "$((s / 60))m"
+	fi
+}
+
+check() {
+	t=$(ssh -o BatchMode=yes -o ConnectTimeout=5 -o ControlMaster=auto \
+		-o ControlPath="$cache/ssh-%r@%h:%p" -o ControlPersist=10m "$host" \
+		'cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -1') || { echo down; return; }
+	echo "up${t:+ $((t / 1000))°C}"
+}
+
+mkdir -p "$cache"
+if [ -z "${SERVER_SYNC:-}" ]; then
+	(check > "$state.tmp" && mv "$state.tmp" "$state") </dev/null >/dev/null 2>&1 &
+else
+	check > "$state"
+fi
+
+line="$host $(cat "$state" 2>/dev/null || echo ...)"
+last=$(cat "$cache/backup/last" 2>/dev/null)
+if [ -n "$last" ]; then
+	line="$line, bak $(ago "$last")"
+	[ $(( $(date +%s) - last )) -gt 172800 ] && line="$line!"
+fi
+echo "$line"

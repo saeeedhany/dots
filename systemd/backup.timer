@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly try at today's backup, so a day asleep or away is caught up
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

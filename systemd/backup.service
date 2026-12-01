@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up home to the server
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/backup --auto
+Nice=10
+IOSchedulingClass=idle
