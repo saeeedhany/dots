@@ -11,11 +11,11 @@ setup() {
 
 teardown() { teardown_fake_home; }
 
-@test "grey reproduces today's onyx.theme.css exactly" {
+@test "grey reproduces today's onyx.theme.css with grey's warm tint" {
   [ -f "$ONYX" ] || skip "no onyx.theme.css on this machine"
   "$REPO_ROOT/theme" grey >/dev/null
   diff <(grep -v '@name' "$HOME/.config/vesktop/themes/grey.theme.css" | tr A-F a-f) \
-       <(grep -v '@name' "$ONYX" | tr A-F a-f)
+       <(grep -v '@name' "$ONYX" | tr A-F a-f | sed 's/#282828/#2a2826/g; s/#2c2c2c/#2e2c2a/g; s/#303030/#32302e/g; s/#353535/#373533/g; s/#4e4e4e/#514f4b/g; s/#5a5a5a/#5e5b56/g; s/#7a7373/#7c7771/g; s/#666666/#6a6662/g; s/#c26a6a/#c2716a/g; s/#a85454/#a85b54/g; s/#c77a7a/#c7807a/g; s/#d27c7c/#d2837c/g; s/rgba(40, 40, 40,/rgba(42, 40, 38,/g; s/rgba(44, 44, 44,/rgba(46, 44, 42,/g; s/rgba(48, 48, 48,/rgba(50, 48, 46,/g; s/rgba(53, 53, 53,/rgba(55, 53, 51,/g; s/rgba(78, 78, 78,/rgba(81, 79, 75,/g; s/rgba(90, 90, 90,/rgba(94, 91, 86,/g; s/rgba(122, 115, 115,/rgba(124, 119, 113,/g; s/rgba(102, 102, 102,/rgba(106, 102, 98,/g; s/rgba(194, 106, 106,/rgba(194, 113, 106,/g; s/rgba(168, 84, 84,/rgba(168, 91, 84,/g; s/rgba(199, 122, 122,/rgba(199, 128, 122,/g; s/rgba(210, 124, 124,/rgba(210, 131, 124,/g')
 }
 
 @test "the template holds no literal colors except black shadows" {

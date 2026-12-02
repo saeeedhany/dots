@@ -23,7 +23,7 @@ _git_branch() {
 }
 
 _c_ok=$'\e[38;2;'"$(_theme_rgb accent '#c8a46b')m"
-_c_err=$'\e[38;2;'"$(_theme_rgb red '#c26a6a')m"
+_c_err=$'\e[38;2;'"$(_theme_rgb red '#c2716a')m"
 _mark=$_c_ok
 _took=
 _prompt_status() {
@@ -47,23 +47,23 @@ if [[ -n $SSH_CONNECTION ]]; then
   _prompt_title='\h: '
 fi
 if ((EUID == 0)); then
-  _prompt_host="\[\e[1;38;2;$(_theme_rgb red '#c26a6a')m\]root\[\e[0m\] $_prompt_host"
+  _prompt_host="\[\e[1;38;2;$(_theme_rgb red '#c2716a')m\]root\[\e[0m\] $_prompt_host"
   _prompt_title="root $_prompt_title"
 fi
 
-PS1="\[\e]0;$_prompt_title\w\a\]$_prompt_host\[\e[38;2;$(_theme_rgb fg '#ccc3b8')m\]\w\[\e[38;2;$(_theme_rgb fg2 '#7a7373')m\]\$(_git_branch)\${_took} \[\${_mark}\]❯\[\e[0m\] "
-PS2="\[\e[38;2;$(_theme_rgb fg2 '#7a7373')m\]❯\[\e[0m\] "
+PS1="\[\e]0;$_prompt_title\w\a\]$_prompt_host\[\e[38;2;$(_theme_rgb fg '#ccc3b8')m\]\w\[\e[38;2;$(_theme_rgb fg2 '#7c7771')m\]\$(_git_branch)\${_took} \[\${_mark}\]❯\[\e[0m\] "
+PS2="\[\e[38;2;$(_theme_rgb fg2 '#7c7771')m\]❯\[\e[0m\] "
 
 LS_COLORS="di=1;38;2;$(_theme_rgb blue '#7b99a8'):fi=0;38;2;$(_theme_rgb fg '#ccc3b8'):ln=0;38;2;$(_theme_rgb color6 '#7fa39a'):ex=1;38;2;$(_theme_rgb accent '#c8a46b')"
 BAT_THEME=ansi
 FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 FZF_DEFAULT_OPTS="
   --height=50% --reverse --border=rounded --prompt='❯ '
-  --color=fg:$(_theme_hex fg1 '#93877c'),bg:$(_theme_hex bg '#282828'),hl:$(_theme_hex green '#8aa66a')
-  --color=fg+:$(_theme_hex fg '#ccc3b8'),bg+:$(_theme_hex line '#4e4e4e'),hl+:$(_theme_hex accent '#c8a46b')
-  --color=info:$(_theme_hex fg2 '#7a7373'),prompt:$(_theme_hex accent '#c8a46b'),pointer:$(_theme_hex accent '#c8a46b')
-  --color=marker:$(_theme_hex green '#8aa66a'),spinner:$(_theme_hex fg2 '#7a7373'),header:$(_theme_hex fg1 '#93877c')
-  --color=border:$(_theme_hex line '#4e4e4e'),gutter:$(_theme_hex bg '#282828')
+  --color=fg:$(_theme_hex fg1 '#93877c'),bg:$(_theme_hex bg '#2a2826'),hl:$(_theme_hex green '#8aa66a')
+  --color=fg+:$(_theme_hex fg '#ccc3b8'),bg+:$(_theme_hex line '#514f4b'),hl+:$(_theme_hex accent '#c8a46b')
+  --color=info:$(_theme_hex fg2 '#7c7771'),prompt:$(_theme_hex accent '#c8a46b'),pointer:$(_theme_hex accent '#c8a46b')
+  --color=marker:$(_theme_hex green '#8aa66a'),spinner:$(_theme_hex fg2 '#7c7771'),header:$(_theme_hex fg1 '#93877c')
+  --color=border:$(_theme_hex line '#514f4b'),gutter:$(_theme_hex bg '#2a2826')
 "
 FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
 FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'

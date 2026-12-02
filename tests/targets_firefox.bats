@@ -29,7 +29,7 @@ teardown() { teardown_fake_home; }
 @test "every profile gets userChrome, userContent and the stylesheet pref" {
   "$REPO_ROOT/theme" blue >/dev/null
   for p in "$FF/abc.default-release" "$BATS_TEST_TMPDIR/elsewhere"; do
-    grep -q '#1b1f27' "$p/chrome/userChrome.css"
+    grep -q '#13161b' "$p/chrome/userChrome.css"
     [ -f "$p/chrome/userContent.css" ]
     grep -qF 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' "$p/user.js"
   done
@@ -77,7 +77,7 @@ teardown() { teardown_fake_home; }
   mkdir -p "$FF/xyz.Profile 5"
   touch "$FF/xyz.Profile 5/prefs.js"
   "$REPO_ROOT/theme" blue >/dev/null
-  grep -q '#1b1f27' "$FF/xyz.Profile 5/chrome/userChrome.css"
+  grep -q '#13161b' "$FF/xyz.Profile 5/chrome/userChrome.css"
 }
 
 @test "zen profiles get the same files as firefox" {
@@ -85,6 +85,6 @@ teardown() { teardown_fake_home; }
   mkdir -p "$Z/z1.Default (release)"
   printf '[Profile0]\nName=Default (release)\nIsRelative=1\nPath=z1.Default (release)\n' > "$Z/profiles.ini"
   "$REPO_ROOT/theme" blue >/dev/null
-  grep -q '#1b1f27' "$Z/z1.Default (release)/chrome/userChrome.css"
+  grep -q '#13161b' "$Z/z1.Default (release)/chrome/userChrome.css"
   grep -qF 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' "$Z/z1.Default (release)/user.js"
 }

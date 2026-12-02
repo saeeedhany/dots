@@ -66,10 +66,10 @@ teardown() { teardown_fake_home; }
     css="$HOME/.config/gtk-$v.0/gtk.css"
     [ "$(grep -c '@import' "$css")" -eq 1 ]
     grep -q "$HOME/.cache/theme/gtk$v.css" "$css"
-    grep -q '#161717' "$HOME/.cache/theme/gtk$v.css"
+    grep -q '#181715' "$HOME/.cache/theme/gtk$v.css"
   done
   grep -q 'font-weight: bold' "$HOME/.config/gtk-3.0/gtk.css"
-  grep -q '@define-color window_bg_color #161717;' "$HOME/.cache/theme/gtk4.css"
+  grep -q '@define-color window_bg_color #181715;' "$HOME/.cache/theme/gtk4.css"
 }
 
 @test "gtk prefers dark for dark themes and light for white" {
@@ -133,7 +133,7 @@ teardown() { teardown_fake_home; }
   "$REPO_ROOT/theme" black >/dev/null
   t="$HOME/.config/GIMP/3.2/themes/dots"
   for f in gimp gimp-dark gimp-gray gimp-light; do
-    grep -q '@define-color bg-color #161717;' "$t/$f.css"
+    grep -q '@define-color bg-color #181715;' "$t/$f.css"
     grep -qF "@import url(\"file://$GIMP_DATA/themes/Default/common-dark.css\");" "$t/$f.css"
   done
   g="$HOME/.config/GIMP/3.2/gimprc"
@@ -158,7 +158,7 @@ teardown() { teardown_fake_home; }
   printf '[UiSettings]\nColorScheme=KvMojave\nColorSchemePath=KvMojave.colors\n\n[misc]\nkeep=1\n' > "$HOME/.config/kdenliverc"
   "$REPO_ROOT/theme" black >/dev/null
   f="$HOME/.local/share/color-schemes/dots.colors"
-  grep -qx 'BackgroundNormal=22,23,23' "$f"
+  grep -qx 'BackgroundNormal=24,23,21' "$f"
   grep -qx 'Name=dots' "$f"
   for s in Window View Button Selection Tooltip Header Complementary; do grep -qx "\[Colors:$s\]" "$f"; done
   grep -qx 'ColorScheme=dots' "$HOME/.config/kdenliverc"
@@ -179,7 +179,7 @@ teardown() { teardown_fake_home; }
   t="$HOME/.config/obs-studio/themes/Yami_dots.ovt"
   grep -q "id: 'com.obsproject.Yami.dots';" "$t"
   grep -q "extends: 'com.obsproject.Yami';" "$t"
-  grep -q -- '--bg_window: #161717;' "$t"
+  grep -q -- '--bg_window: #181715;' "$t"
   grep -qx 'Theme=com.obsproject.Yami.dots' "$HOME/.config/obs-studio/user.ini"
   grep -qx 'FirstRun=true' "$HOME/.config/obs-studio/user.ini"
   "$REPO_ROOT/theme" white >/dev/null

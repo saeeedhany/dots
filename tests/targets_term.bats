@@ -86,7 +86,7 @@ teardown() {
 
 @test "a root shell says root in red before anything else" {
   grep -q 'EUID == 0' "$REPO_ROOT/home/bashrc"
-  grep -q "red '#c26a6a')m\\\\]root" "$REPO_ROOT/home/bashrc"
+  grep -q "red '#c2716a')m\\\\]root" "$REPO_ROOT/home/bashrc"
 }
 
 @test "tmux passes OSC 52 from programs to an outer st, so copies over ssh reach the clipboard" {

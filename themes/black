@@ -1,10 +1,10 @@
 # black: near-black neutral, muted low-saturation palette.
-bg=#161717
-bg1=#1a1b1b
-bg2=#1d1f1f
-bg3=#222424
-line=#3b3e3e
-line2=#484b4b
+bg=#181715
+bg1=#1d1b18
+bg2=#201f1c
+bg3=#262420
+line=#403e39
+line2=#4e4b45
 fg=#c8c5bf
 fg1=#8f8c86
 fg2=#6f6c68
@@ -22,7 +22,7 @@ red=#ba6962
 red_dark=#995953
 blue=#7a8ea3
 cursor=#c2a46a
-color0=#222424
+color0=#262420
 color1=#ba6962
 color2=#8f9a6d
 color3=#c2a46a

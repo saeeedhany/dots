@@ -20,7 +20,7 @@ setup() {
 @test "theme_load grey sets the Onyx values" {
   theme_load grey
   [ "$THEME" = grey ]
-  [ "$bg" = "#282828" ]
+  [ "$bg" = "#2a2826" ]
   [ "$accent" = "#c8a46b" ]
   [ "$color15" = "#e0d8cd" ]
 }

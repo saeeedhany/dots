@@ -1,10 +1,10 @@
 # blue: cool dark slate.
-bg=#1b1f27
-bg1=#1e232c
-bg2=#212630
-bg3=#252b36
-line=#3a4354
-line2=#454f63
+bg=#13161b
+bg1=#15181f
+bg2=#171b22
+bg3=#1a1e26
+line=#292f3b
+line2=#303745
 fg=#cdd3de
 fg1=#8f99a8
 fg2=#6e7787
@@ -22,7 +22,7 @@ red=#c47a7a
 red_dark=#a26869
 blue=#81a1c1
 cursor=#81a1c1
-color0=#252b36
+color0=#1a1e26
 color1=#c47a7a
 color2=#9bb48a
 color3=#d6b97c

@@ -34,8 +34,8 @@ val() { sed -n "s/^$1=//p" "$REPO_ROOT/themes/blue" | tr 'A-F' 'a-f'; }
 @test "theme gives notes four tints of its own colors, matching the compiled black defaults" {
   "$REPO_ROOT/theme" black >/dev/null
   f="$HOME/.cache/theme/Xresources"
-  grep -qx "note.color1: #4a4435" "$f"
-  grep -qx "note.color2: #3d4136" "$f"
-  grep -qx "note.color3: #383e43" "$f"
-  grep -qx "note.color4: #483533" "$f"
+  grep -qx "note.color1: #4d4432" "$f"
+  grep -qx "note.color2: #404133" "$f"
+  grep -qx "note.color3: #3b3e40" "$f"
+  grep -qx "note.color4: #4b3530" "$f"
 }
