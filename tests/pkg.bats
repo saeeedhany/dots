@@ -88,6 +88,7 @@ setup() {
   [[ "$output" == *"pipewire starts pipewire"* ]]
   grep -qx polkit "$REPO_ROOT/packages/void.txt"
   grep -q 'dbus elogind polkitd' "$REPO_ROOT/lib/pkg.sh"
+  grep -q 'sudo sv reload dbus' "$REPO_ROOT/lib/pkg.sh"
 }
 
 @test "void fetches marksman and the npm language servers into ~/.local" {

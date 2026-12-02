@@ -67,6 +67,9 @@ pkg_void_services() {
     [[ -d "/var/service" && ! -e "/var/service/$s" ]] || continue
     run_cmd "enable the $s service" sudo ln -s "/etc/sv/$s" "/var/service/$s"
   done
+  if [[ -e /var/service/dbus ]]; then
+    run_cmd "reload dbus so polkit may claim its name" sudo sv reload dbus
+  fi
   run_cmd "mkdir /etc/pipewire/pipewire.conf.d" sudo mkdir -p "/etc/pipewire/pipewire.conf.d"
   for conf in wireplumber/10-wireplumber.conf pipewire/20-pipewire-pulse.conf; do
     [[ -e "/etc/pipewire/pipewire.conf.d/${conf#*/}" ]] && continue
