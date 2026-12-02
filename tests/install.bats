@@ -13,7 +13,7 @@ teardown() { teardown_fake_home; }
   run "$REPO_ROOT/install.sh" --dry-run --yes
   [ "$status" -eq 0 ]
   order=$(printf '%s\n' "$output" | grep -oE '== [a-z]+' | cut -c4- | paste -sd' ')
-  [ "$order" = "check packages aur suckless links folders defaults wallpapers fonts theme verify" ]
+  [ "$order" = "check packages aur suckless lock links folders defaults wallpapers fonts theme verify" ]
   [ -z "$(ls -A "$HOME")" ]
 }
 
@@ -191,6 +191,20 @@ STUB
   PACKAGES_DIR="$BATS_TEST_TMPDIR/empty" PATH="$BATS_TEST_TMPDIR/bin:$PATH" run "$REPO_ROOT/sync.sh" --apply
   [ "$status" -eq 0 ]
   grep -qx base "$BATS_TEST_TMPDIR/empty/all-native.txt"
+}
+
+@test "lock installs slock setuid root, since xinitrc locks the screen with it" {
+  body=$(awk '/^step_lock\(\)/,/^}/' "$REPO_ROOT/install.sh")
+  [[ "$body" == *'sudo make -C "$SUCKLESS_DIR/slock" install'* ]]
+  grep -q 'xss-lock -- slock' "$REPO_ROOT/home/xinitrc"
+  run "$REPO_ROOT/install.sh" --dry-run --yes --only lock
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"install slock setuid root"* ]]
+}
+
+@test "verify names slock when it is missing" {
+  run "$REPO_ROOT/install.sh" --only verify --yes
+  [[ "$output" == *"not on PATH: slock"* ]] || command -v slock >/dev/null
 }
 
 @test "suckless builds and installs without root" {

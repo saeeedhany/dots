@@ -86,6 +86,8 @@ setup() {
   [ "$status" -eq 0 ]
   [[ "$output" == *"pipewire starts wireplumber"* ]]
   [[ "$output" == *"pipewire starts pipewire"* ]]
+  grep -qx polkit "$REPO_ROOT/packages/void.txt"
+  grep -q 'dbus elogind polkitd' "$REPO_ROOT/lib/pkg.sh"
 }
 
 @test "void fetches marksman and the npm language servers into ~/.local" {

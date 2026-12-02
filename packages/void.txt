@@ -26,6 +26,7 @@ xdg-desktop-portal-gtk
 
 dbus
 elogind
+polkit
 pipewire
 wireplumber
 pulseaudio-utils

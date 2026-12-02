@@ -63,7 +63,7 @@ pkg_void_update() {
 
 pkg_void_services() {
   local s conf
-  for s in dbus elogind; do
+  for s in dbus elogind polkitd; do
     [[ -d "/var/service" && ! -e "/var/service/$s" ]] || continue
     run_cmd "enable the $s service" sudo ln -s "/etc/sv/$s" "/var/service/$s"
   done

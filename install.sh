@@ -18,7 +18,7 @@ export REPO_ROOT
 # not run yet; theme and the linked tools live there.
 export PATH="$HOME/.local/bin:$PATH"
 
-STEPS=(check packages aur suckless links folders defaults wallpapers fonts theme verify)
+STEPS=(check packages aur suckless lock links folders defaults wallpapers fonts theme verify)
 OPTIONAL_STEPS=(server)
 SERVER=0
 SUCKLESS_URL="${SUCKLESS_URL:-https://github.com/saeeedhany/suckless}"
@@ -95,6 +95,11 @@ step_suckless() {
   run_cmd "install suckless" make -C "$SUCKLESS_DIR" install
 }
 
+step_lock() {
+  run_cmd "build slock" make -C "$SUCKLESS_DIR/slock"
+  run_cmd "install slock setuid root, so it can check your password" sudo make -C "$SUCKLESS_DIR/slock" install
+}
+
 step_links() { link_all; }
 
 user_dirs() {
@@ -145,7 +150,7 @@ step_verify() {
   while read -r line; do
     failures+=("$line")
   done < <(link_check || true)
-  for bin in dwm st dmenu dwmblocks theme nvim tmux; do
+  for bin in dwm st dmenu dwmblocks slock theme nvim tmux; do
     command -v "$bin" >/dev/null || failures+=("not on PATH: $bin")
   done
   fc-match '0xProto Nerd Font' 2>/dev/null | grep -q 0xProto || failures+=("font missing: 0xProto Nerd Font")
