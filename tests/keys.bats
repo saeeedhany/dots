@@ -103,3 +103,8 @@ key() { "$REPO_ROOT/bin/keys" | awk -v k="$1" 'BEGIN { FS = "  +" } $1 == k { pr
     done
   done < <(sed -n '/class="list keys"/,/<\/dl>/p' "$REPO_ROOT/index.html" | sed -n 's#.*<dt>\(.*\)</dt>.*#\1#p')
 }
+
+@test "no sxhkd key is bound twice" {
+  dup=$(grep -E '^[a-z]' "$REPO_ROOT/config/sxhkd/sxhkdrc" | sort | uniq -d)
+  [ -z "$dup" ] || { echo "bound twice: $dup"; return 1; }
+}

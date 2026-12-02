@@ -67,10 +67,6 @@ super + a
 super + shift + a
     pock ocr
 
-# Translate text on screen
-super + shift + a
-    pock ocr
-
 super + ctrl + a
     pock archive
 
