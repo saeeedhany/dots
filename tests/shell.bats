@@ -48,3 +48,9 @@ sh_i() { bash -ic "$1" 2>/dev/null; }
   [[ "$(sh_i 'echo "$FZF_ALT_C_COMMAND"')" == "fd --type d"* ]]
   [[ "$(sh_i 'echo "$FZF_ALT_C_OPTS"')" == *tree* ]]
 }
+
+@test "a command run over ssh finds the dots tools, without loading the interactive shell" {
+  out=$(env -i HOME="$HOME" PATH=/usr/bin:/bin bash -c '. ~/.bashrc; echo "$PATH"; type _prompt_status >/dev/null 2>&1 && echo interactive-loaded; true')
+  [[ "$out" == "$HOME/.local/bin:"* ]]
+  [[ "$out" != *interactive-loaded* ]]
+}

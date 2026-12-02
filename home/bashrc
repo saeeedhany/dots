@@ -1,3 +1,5 @@
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+
 [[ $- == *i* ]] || return
 
 declare -A _theme
