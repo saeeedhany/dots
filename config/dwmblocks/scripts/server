@@ -17,7 +17,7 @@ check() {
 	t=$(ssh -o BatchMode=yes -o ConnectTimeout=5 -o ControlMaster=auto \
 		-o ControlPath="$cache/ssh-%r@%h:%p" -o ControlPersist=10m "$host" \
 		'cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -1') || { echo down; return; }
-	echo "up${t:+ $((t / 1000))°C}"
+	echo "${t:+$((t / 1000))°C}"
 }
 
 mkdir -p "$cache"
@@ -28,7 +28,7 @@ else
 fi
 
 status=$(cat "$state" 2>/dev/null || echo ...)
-line="$host $status"
+line="$host${status:+ $status}"
 color='\002'
 [ "$status" = down ] && color='\003'
 last=$(cat "$cache/backup/last" 2>/dev/null)

@@ -59,10 +59,16 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   [ "$(rec)" = $'\003'"[$R REC]"$'\001' ]
 }
 
-@test "the server block shows chips up with its temperature" {
+@test "an online server with no temperature sensor shows just its name" {
+  printf '#!/bin/sh\nexit 0\n' > "$FAKE/ssh"
+  chmod +x "$FAKE/ssh"
+  [ "$(srv)" = $'\002[chips]\001' ]
+}
+
+@test "the server block shows chips with its temperature" {
   printf '#!/bin/sh\necho 41000\n' > "$FAKE/ssh"
   chmod +x "$FAKE/ssh"
-  [ "$(srv)" = $'\002[chips up 41°C]\001' ]
+  [ "$(srv)" = $'\002[chips 41°C]\001' ]
 }
 
 @test "an unreachable server shows down" {
@@ -76,9 +82,9 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   chmod +x "$FAKE/ssh"
   mkdir -p "$HOME/.cache/backup"
   echo $(( $(date +%s) - 3 * 3600 )) > "$HOME/.cache/backup/last"
-  [ "$(srv)" = $'\002[chips up 41°C, bak 3h]\001' ]
+  [ "$(srv)" = $'\002[chips 41°C, bak 3h]\001' ]
   echo $(( $(date +%s) - 3 * 86400 )) > "$HOME/.cache/backup/last"
-  [ "$(srv)" = $'\003[chips up 41°C, bak 3d!]\001' ]
+  [ "$(srv)" = $'\003[chips 41°C, bak 3d!]\001' ]
 }
 
 @test "on the server itself, or without that host in ssh config, the block hides" {
