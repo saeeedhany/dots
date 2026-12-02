@@ -28,9 +28,9 @@ else
 fi
 
 status=$(cat "$state" 2>/dev/null || echo ...)
-line="$host${status:+ $status}"
 color='\002'
-[ "$status" = down ] && color='\003'
+[ "$status" = down ] && { color='\003'; status=; }
+line="$host${status:+ $status}"
 last=$(cat "$cache/backup/last" 2>/dev/null)
 if [ -n "$last" ]; then
 	line="$line, bak $(ago "$last")"

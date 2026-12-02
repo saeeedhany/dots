@@ -71,10 +71,10 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   [ "$(srv)" = $'\002[chips 41°C]\001' ]
 }
 
-@test "an unreachable server shows down" {
+@test "an unreachable server shows just its name, in red" {
   printf '#!/bin/sh\nexit 255\n' > "$FAKE/ssh"
   chmod +x "$FAKE/ssh"
-  [ "$(srv)" = $'\003[chips down]\001' ]
+  [ "$(srv)" = $'\003[chips]\001' ]
 }
 
 @test "the server block adds the backup age, and marks it after two days" {
