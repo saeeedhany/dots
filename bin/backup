@@ -26,7 +26,9 @@ or by default: ${DEFAULT_PATHS[*]}
 USAGE
 }
 
-remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "$@"; }
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
+
+remote() { ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
 
 notify() { command -v notify-send >/dev/null && notify-send "$@" 2>/dev/null || true; }
 
@@ -84,10 +86,10 @@ run() {
   mapfile -t src < <(paths)
   ((${#src[@]})) || { echo "backup: nothing to back up" >&2; return 1; }
   for e in "${EXCLUDES[@]}"; do ex+=(--exclude "$e"); done
-  remote "mkdir -p '$DEST'"
+  remote "mkdir -p '$DEST' && cd '$DEST' && for p in *.partial; do [ -e \"\$p\" ] && [ \"\$p\" != '$today.partial' ] && rm -rf \"\$p\"; done; true"
   remote "test -d '$DEST/latest'" && link=(--link-dest=../latest)
-  (cd "$HOME" && rsync -a --relative --delete --delete-excluded --partial \
-    "${ex[@]}" "${link[@]}" -e "ssh -o BatchMode=yes -o ConnectTimeout=10" \
+  (cd "$HOME" && rsync -a --relative --delete --delete-excluded --partial --timeout=300 \
+    "${ex[@]}" "${link[@]}" -e "ssh ${SSH_OPTS[*]}" \
     "${src[@]}" "$HOST:$DEST/$today.partial/") || rc=$?
   if ((rc != 0 && rc != 24)); then
     notify -u critical backup "backup to $HOST failed (rsync $rc)"
@@ -106,7 +108,7 @@ restore() {
   [[ "$date" == latest ]] && date=$(remote "readlink '$DEST/latest'")
   out="$HOME/restored/$date"
   mkdir -p "$out"
-  rsync -a --relative -e "ssh -o BatchMode=yes" "$HOST:$DEST/$date/./$path" "$out/"
+  rsync -a --relative -e "ssh ${SSH_OPTS[*]}" "$HOST:$DEST/$date/./$path" "$out/"
   echo "restored to $out/$path"
 }
 

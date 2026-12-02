@@ -6,3 +6,4 @@ Type=oneshot
 ExecStart=%h/.local/bin/backup --auto
 Nice=10
 IOSchedulingClass=idle
+TimeoutStartSec=6h

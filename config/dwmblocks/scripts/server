@@ -14,7 +14,7 @@ ago() {
 }
 
 check() {
-	t=$(ssh -o BatchMode=yes -o ConnectTimeout=5 -o ControlMaster=auto \
+	t=$(ssh -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 -o ControlMaster=auto \
 		-o ControlPath="$cache/ssh-%r@%h:%p" -o ControlPersist=10m "$host" \
 		'cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -1') || { echo down; return; }
 	echo "${t:+$((t / 1000))°C}"
@@ -36,4 +36,4 @@ if [ -n "$last" ]; then
 	line="$line, bak $(ago "$last")"
 	[ $(( $(date +%s) - last )) -gt 172800 ] && { line="$line!"; color='\003'; }
 fi
-printf "$color[%s]\001\n" "$line"
+printf "${color}[%s]\001\n" "$line"

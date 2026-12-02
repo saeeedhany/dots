@@ -76,6 +76,27 @@ snap() { printf '%s/backups/potato/%s' "$REMOTE" "$1"; }
   [ ! -e "$(snap 2025-11-30)" ]
 }
 
+@test "a backup interrupted on an earlier day leaves no partial folder behind" {
+  mkdir -p "$(snap 2026-11-30.partial)/junk"
+  BACKUP_TODAY=2026-12-02 b >/dev/null
+  [ ! -e "$(snap 2026-11-30.partial)" ]
+  [ -d "$(snap 2026-12-02)" ]
+}
+
+@test "today's own partial is resumed, not thrown away" {
+  mkdir -p "$(snap 2026-12-02.partial)/code/app"
+  echo half > "$(snap 2026-12-02.partial)/code/app/main.c"
+  BACKUP_TODAY=2026-12-02 b >/dev/null
+  [ "$(cat "$(snap 2026-12-02)/code/app/main.c")" = source ]
+  [ ! -e "$(snap 2026-12-02.partial)" ]
+}
+
+@test "a dropped connection cannot hang a backup forever" {
+  grep -q 'ServerAliveInterval=15' "$REPO_ROOT/bin/backup"
+  grep -q -- '--timeout=300' "$REPO_ROOT/bin/backup"
+  grep -qx 'TimeoutStartSec=6h' "$REPO_ROOT/systemd/backup.service"
+}
+
 @test "restore copies a path out of a snapshot into ~/restored without touching the original" {
   BACKUP_TODAY=2026-12-02 b >/dev/null
   echo ruined > "$HOME/notes/today.txt"
