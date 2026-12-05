@@ -5,6 +5,7 @@ HOST="${BACKUP_HOST:-chips}"
 DEST="backups/${BACKUP_NAME:-$(hostname)}"
 STATE="${XDG_CACHE_HOME:-$HOME/.cache}/backup"
 LIST="${XDG_CONFIG_HOME:-$HOME/.config}/backup/paths"
+EVERY_DAYS="${BACKUP_EVERY_DAYS:-20}"
 KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
 KEEP_MONTHS="${BACKUP_KEEP_MONTHS:-12}"
 DEFAULT_PATHS=(code documents notes pictures archive externals .ssh .gnupg)
@@ -12,15 +13,16 @@ EXCLUDES=(node_modules .venv venv __pycache__ target .next .cache .gradle .zig-c
 
 usage() {
   cat <<USAGE
-usage: backup                 back up home to $HOST now, unless today's is done
-       backup --force         back up even if today's is done
+usage: backup                 back up home to $HOST now, unless the last one
+                              is under $EVERY_DAYS days old
+       backup --force         back up even if the last one is recent
        backup --auto          what the timer runs: quiet when $HOST is away
        backup list            snapshots on $HOST, newest last
        backup status          when the last backup finished
        backup restore <path> [date]
                               copy path (relative to home) from a snapshot,
                               the latest by default, into ~/restored/<date>/
-       backup enable          run it every hour until today's is done (systemd)
+       backup enable          try every hour, backing up once $EVERY_DAYS days have passed (systemd)
 what is backed up: $LIST, one path per line under home,
 or by default: ${DEFAULT_PATHS[*]}
 USAGE
@@ -69,12 +71,15 @@ prune() {
   echo "pruned: ${drop[*]}"
 }
 
+days_between() { echo $(( ($(date -u -d "$2" +%s) - $(date -u -d "$1" +%s)) / 86400 )); }
+
 run() {
-  local mode="$1" today
+  local mode="$1" today last
   today=${BACKUP_TODAY:-$(date +%F)}
   mkdir -p "$STATE"
-  if [[ "$mode" != force && "$(cat "$STATE/last-day" 2>/dev/null)" == "$today" ]]; then
-    [[ "$mode" == auto ]] || echo "today's backup is already on $HOST (backup --force runs another)"
+  last=$(cat "$STATE/last-day" 2>/dev/null || true)
+  if [[ "$mode" != force && -n "$last" ]] && (( $(days_between "$last" "$today") < EVERY_DAYS )); then
+    [[ "$mode" == auto ]] || echo "the last backup ($last) is already on $HOST, the next is due $(date -d "$last +$EVERY_DAYS days" +%F) (backup --force runs one now)"
     return 0
   fi
   if ! remote true 2>/dev/null; then

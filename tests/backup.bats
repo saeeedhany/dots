@@ -42,24 +42,36 @@ snap() { printf '%s/backups/potato/%s' "$REMOTE" "$1"; }
   [ ! -e "$(snap 2026-12-02.partial)" ]
 }
 
-@test "a second run the same day does nothing, --force runs anyway" {
+@test "a run within 20 days does nothing, --force runs anyway" {
   BACKUP_TODAY=2026-12-02 b >/dev/null
   echo changed > "$HOME/notes/today.txt"
   BACKUP_TODAY=2026-12-02 run b
+  [[ "$output" == *"already"*"due 2026-12-22"* ]]
+  BACKUP_TODAY=2026-12-21 run b
   [[ "$output" == *"already"* ]]
+  [ ! -e "$(snap 2026-12-21)" ]
   [ "$(cat "$(snap 2026-12-02)/notes/today.txt")" = idea ]
   BACKUP_TODAY=2026-12-02 b --force >/dev/null
   [ "$(cat "$(snap 2026-12-02)/notes/today.txt")" = changed ]
 }
 
-@test "the next day keeps the old snapshot and shares unchanged files with it" {
+@test "the timer's run backs up once 20 days have passed" {
+  BACKUP_TODAY=2026-12-02 b >/dev/null
+  BACKUP_TODAY=2026-12-21 run b --auto
+  [ -z "$output" ]
+  BACKUP_TODAY=2026-12-22 b --auto >/dev/null
+  [ -e "$(snap 2026-12-22)/notes/today.txt" ]
+  [ "$(readlink "$(snap latest)")" = 2026-12-22 ]
+}
+
+@test "the next snapshot keeps the old one and shares unchanged files with it" {
   BACKUP_TODAY=2026-12-02 b >/dev/null
   echo new > "$HOME/notes/today.txt"
-  BACKUP_TODAY=2026-12-03 b >/dev/null
+  BACKUP_TODAY=2026-12-22 b >/dev/null
   [ "$(cat "$(snap 2026-12-02)/notes/today.txt")" = idea ]
-  [ "$(cat "$(snap 2026-12-03)/notes/today.txt")" = new ]
-  [ "$(stat -c %i "$(snap 2026-12-02)/code/app/main.c")" = "$(stat -c %i "$(snap 2026-12-03)/code/app/main.c")" ]
-  [ "$(readlink "$(snap latest)")" = 2026-12-03 ]
+  [ "$(cat "$(snap 2026-12-22)/notes/today.txt")" = new ]
+  [ "$(stat -c %i "$(snap 2026-12-02)/code/app/main.c")" = "$(stat -c %i "$(snap 2026-12-22)/code/app/main.c")" ]
+  [ "$(readlink "$(snap latest)")" = 2026-12-22 ]
 }
 
 @test "prune keeps the last 14 days and the newest of each of the last 12 months" {

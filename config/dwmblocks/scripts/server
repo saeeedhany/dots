@@ -34,6 +34,6 @@ line="$host${status:+ $status}"
 last=$(cat "$cache/backup/last" 2>/dev/null)
 if [ -n "$last" ]; then
 	line="$line, bak $(ago "$last")"
-	[ $(( $(date +%s) - last )) -gt 172800 ] && { line="$line!"; color='\003'; }
+	[ $(( $(date +%s) - last )) -gt 1814400 ] && { line="$line!"; color='\003'; }
 fi
 printf "${color}[%s]\001\n" "$line"

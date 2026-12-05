@@ -77,14 +77,16 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   [ "$(srv)" = $'\003[chips]\001' ]
 }
 
-@test "the server block adds the backup age, and marks it after two days" {
+@test "the server block adds the backup age, and marks it after 21 days" {
   printf '#!/bin/sh\necho 41000\n' > "$FAKE/ssh"
   chmod +x "$FAKE/ssh"
   mkdir -p "$HOME/.cache/backup"
   echo $(( $(date +%s) - 3 * 3600 )) > "$HOME/.cache/backup/last"
   [ "$(srv)" = $'\002[chips 41°C, bak 3h]\001' ]
-  echo $(( $(date +%s) - 3 * 86400 )) > "$HOME/.cache/backup/last"
-  [ "$(srv)" = $'\003[chips 41°C, bak 3d!]\001' ]
+  echo $(( $(date +%s) - 20 * 86400 )) > "$HOME/.cache/backup/last"
+  [ "$(srv)" = $'\002[chips 41°C, bak 20d]\001' ]
+  echo $(( $(date +%s) - 22 * 86400 )) > "$HOME/.cache/backup/last"
+  [ "$(srv)" = $'\003[chips 41°C, bak 22d!]\001' ]
 }
 
 @test "on the server itself, or without that host in ssh config, the block hides" {

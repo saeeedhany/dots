@@ -1,5 +1,5 @@
 [Unit]
-Description=Hourly try at today's backup, so a day asleep or away is caught up
+Description=Hourly check for a due backup (every 20 days), so a day asleep or away is caught up
 
 [Timer]
 OnCalendar=hourly
