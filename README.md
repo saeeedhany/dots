@@ -39,6 +39,7 @@ health <host>                  uptime, load, memory, disk and temperature
 git server <host>              keep this repo on the host as git/<name>.git and push every branch
 backup                         snapshot home to the host; backup enable checks hourly and runs it every 20 days
 backup restore <path> [date]   copy a path out of a snapshot into ~/restored/<date>/
+theme <name>                   also repaints the Glance dashboard on the host (services/glance/theme.yml; GLANCE_HOST picks another host)
 ```
 
 Copies made in nvim or tmux on the server land in this machine's clipboard. The bar shows the server in the accent color, its temperature and the age of the last backup, and turns red when it is offline or the backup is over 21 days old. A screen recording shows up in red with its running time.
