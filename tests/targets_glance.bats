@@ -25,6 +25,7 @@ teardown() { teardown_fake_home; }
   grep -qx '  background-color: 43 13 90' "$f"
   grep -qx '  primary-color: 33 37 36' "$f"
   grep -qx '  contrast-multiplier: 1.0' "$f"
+  grep -qx '  custom-css-file: /assets/user.css' "$f"
 }
 
 @test "glance is dark for a dark theme" {

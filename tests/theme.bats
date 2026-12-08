@@ -78,3 +78,8 @@ setup() {
     [ "$status" -eq 0 ] || { echo "$n: $output"; return 1; }
   done
 }
+
+@test "no two lib files define the same function, since theme sources them all into one shell" {
+  dupes=$(grep -hoE '^[a-z_][a-z0-9_]*\(\)' "$REPO_ROOT"/lib/*.sh "$REPO_ROOT"/lib/targets/*.sh | sort | uniq -d)
+  [ -z "$dupes" ] || { echo "defined twice: $dupes"; return 1; }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-hex_hsl() {
+glance_hsl() {
   local h="${1#\#}"
   awk -v r=$((16#${h:0:2})) -v g=$((16#${h:2:2})) -v b=$((16#${h:4:2})) 'BEGIN {
     r /= 255; g /= 255; b /= 255
@@ -25,11 +25,12 @@ render_glance() {
   cat > "$CACHE/glance.yml" <<GLANCE
 theme:
   light: $light
-  background-color: $(hex_hsl "$bg")
-  primary-color: $(hex_hsl "$accent")
-  positive-color: $(hex_hsl "$green")
-  negative-color: $(hex_hsl "$red")
+  background-color: $(glance_hsl "$bg")
+  primary-color: $(glance_hsl "$accent")
+  positive-color: $(glance_hsl "$green")
+  negative-color: $(glance_hsl "$red")
   contrast-multiplier: $contrast
+  custom-css-file: /assets/user.css
 GLANCE
 }
 
