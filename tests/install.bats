@@ -13,7 +13,7 @@ teardown() { teardown_fake_home; }
   run "$REPO_ROOT/install.sh" --dry-run --yes
   [ "$status" -eq 0 ]
   order=$(printf '%s\n' "$output" | grep -oE '== [a-z]+' | cut -c4- | paste -sd' ')
-  [ "$order" = "check packages aur suckless lock links folders defaults wallpapers fonts theme verify" ]
+  [ "$order" = "check packages aur suckless lock links folders defaults wallpapers fonts theme network verify" ]
   [ -z "$(ls -A "$HOME")" ]
 }
 
@@ -247,4 +247,38 @@ STUB
     grep -qx "image/$t=imv.desktop" "$f"
   done
   grep -qx imv "$REPO_ROOT/packages/pacman.txt"
+}
+
+@test "network hands dns to systemd-resolved and keeps databases and mpd on this machine" {
+  stub="$BATS_TEST_TMPDIR/bin"
+  mkdir -p "$stub"
+  for p in NetworkManager resolvectl mariadbd mpd; do
+    printf '#!/bin/sh\nexit 0\n' > "$stub/$p"
+    chmod +x "$stub/$p"
+  done
+  PATH="$stub:$PATH" DOTS_DISTRO=arch run "$REPO_ROOT/install.sh" --dry-run --yes --only network
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"write /etc/NetworkManager/conf.d/dns.conf"* ]]
+  [[ "$output" == *"write /etc/systemd/resolved.conf.d/dots.conf"* ]]
+  [[ "$output" == *"write /etc/my.cnf.d/local-only.cnf"* ]]
+  [[ "$output" == *"write /etc/systemd/system/mpd.socket.d/local-only.conf"* ]]
+}
+
+@test "network leaves mariadb and mpd alone when they are not installed" {
+  stub="$BATS_TEST_TMPDIR/bin"
+  mkdir -p "$stub"
+  for p in bash dirname readlink cat printf grep sed sort uname id mkdir systemctl pacman; do
+    real="$(command -v "$p" 2>/dev/null)" && ln -sf "$real" "$stub/$p"
+  done
+  PATH="$stub" DOTS_DISTRO=arch run "$REPO_ROOT/install.sh" --dry-run --yes --only network
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"local-only"* ]]
+  [[ "$output" != *"dns.conf"* ]]
+}
+
+@test "network does nothing on void" {
+  DOTS_DISTRO=void run "$REPO_ROOT/install.sh" --dry-run --yes --only network
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"no systemd-resolved here"* ]]
+  [[ "$output" != *"write"* ]]
 }

@@ -18,7 +18,7 @@ export REPO_ROOT
 # not run yet; theme and the linked tools live there.
 export PATH="$HOME/.local/bin:$PATH"
 
-STEPS=(check packages aur suckless lock links folders defaults wallpapers fonts theme verify)
+STEPS=(check packages aur suckless lock links folders defaults wallpapers fonts theme network verify)
 OPTIONAL_STEPS=(server)
 SERVER=0
 SUCKLESS_URL="${SUCKLESS_URL:-https://github.com/saeeedhany/suckless}"
@@ -178,6 +178,38 @@ enable_service() {
     [[ -e "/var/service/$1" ]] || run_cmd "enable the $1 service" sudo ln -s "/etc/sv/$1" "/var/service/$1"
   else
     run_cmd "enable the $1 service" sudo systemctl enable --now "$1"
+  fi
+}
+
+step_network() {
+  if [[ "$(pkg_distro)" == void ]]; then
+    info "void: dns stays with dhcpcd and tailscale, no systemd-resolved here"
+    return 0
+  fi
+  if command -v NetworkManager >/dev/null 2>&1 && command -v resolvectl >/dev/null 2>&1; then
+    root_write /etc/NetworkManager/conf.d/dns.conf $'[main]\ndns=systemd-resolved'
+    root_write /etc/systemd/resolved.conf.d/dots.conf $'[Resolve]\nLLMNR=no'
+    run_cmd "enable systemd-resolved" sudo systemctl enable --now systemd-resolved
+    [[ "$(readlink /etc/resolv.conf)" == /run/systemd/resolve/stub-resolv.conf ]] ||
+      run_cmd "point /etc/resolv.conf at systemd-resolved" sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+    run_cmd "restart systemd-resolved and NetworkManager" sudo systemctl restart systemd-resolved NetworkManager
+    if systemctl is-active --quiet tailscaled; then
+      run_cmd "restart tailscaled so it hands dns to systemd-resolved" sudo systemctl restart tailscaled
+    fi
+  fi
+  if command -v mariadbd >/dev/null 2>&1; then
+    root_write /etc/my.cnf.d/local-only.cnf $'[mysqld]\nbind-address=127.0.0.1'
+    if systemctl is-active --quiet mariadb; then
+      run_cmd "restart mariadb on 127.0.0.1" sudo systemctl restart mariadb
+    fi
+  fi
+  if command -v mpd >/dev/null 2>&1; then
+    root_write /etc/systemd/system/mpd.socket.d/local-only.conf $'[Socket]\nListenStream=\nListenStream=%t/mpd/socket\nListenStream=127.0.0.1:6600'
+    run_cmd "reload systemd units" sudo systemctl daemon-reload
+    if systemctl is-active --quiet mpd.socket; then
+      run_cmd "stop mpd" sudo systemctl stop mpd.service mpd.socket
+      run_cmd "start mpd on 127.0.0.1" sudo systemctl start mpd.socket
+    fi
   fi
 }
 
