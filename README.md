@@ -39,6 +39,7 @@ health <host>                  uptime, load, memory, disk and temperature
 git server <host>              keep this repo on the host as git/<name>.git and push every branch
 backup                         snapshot home to the host; backup enable checks hourly and runs it every 20 days
 backup restore <path> [date]   copy a path out of a snapshot into ~/restored/<date>/
+backup pull                    copy the host's own nightly snapshots (services/snapshots) into ~/.local/share/backup/<host>; the hourly timer does it too
 theme <name>                   also repaints the Glance dashboard on the host (services/glance/theme.yml; GLANCE_HOST picks another host)
 ```
 

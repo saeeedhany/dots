@@ -8,6 +8,9 @@ LIST="${XDG_CONFIG_HOME:-$HOME/.config}/backup/paths"
 EVERY_DAYS="${BACKUP_EVERY_DAYS:-20}"
 KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
 KEEP_MONTHS="${BACKUP_KEEP_MONTHS:-12}"
+PULL_FROM="${BACKUP_PULL_FROM:-services/snapshots}"
+PULL_TO="${BACKUP_PULL_TO:-${XDG_DATA_HOME:-$HOME/.local/share}/backup/$HOST}"
+PULL_KEEP="${BACKUP_PULL_KEEP:-30}"
 DEFAULT_PATHS=(code documents notes pictures archive externals .ssh .gnupg)
 EXCLUDES=(node_modules .venv venv __pycache__ target .next .cache .gradle .zig-cache zig-cache '*.iso' '*.o' '*.pyc')
 
@@ -22,7 +25,10 @@ usage: backup                 back up home to $HOST now, unless the last one
        backup restore <path> [date]
                               copy path (relative to home) from a snapshot,
                               the latest by default, into ~/restored/<date>/
-       backup enable          try every hour, backing up once $EVERY_DAYS days have passed (systemd)
+       backup pull            copy $HOST's own snapshots ($PULL_FROM) into
+                              $PULL_TO, keeping the newest $PULL_KEEP
+       backup enable          try every hour, backing up once $EVERY_DAYS days have passed
+                              and pulling $HOST's snapshots every time (systemd)
 what is backed up: $LIST, one path per line under home,
 or by default: ${DEFAULT_PATHS[*]}
 USAGE
@@ -117,6 +123,30 @@ restore() {
   echo "restored to $out/$path"
 }
 
+pull() {
+  local mode="$1" all=() n i
+  if ! remote true 2>/dev/null; then
+    [[ "$mode" == auto ]] && return 0
+    echo "backup: $HOST is not reachable" >&2
+    return 1
+  fi
+  if ! remote "test -d '$PULL_FROM'"; then
+    [[ "$mode" == auto ]] && return 0
+    echo "backup: $HOST has no $PULL_FROM to pull" >&2
+    return 1
+  fi
+  mkdir -p "$PULL_TO"
+  if ! rsync -a --timeout=300 --exclude '.*' -e "ssh ${SSH_OPTS[*]}" "$HOST:$PULL_FROM/" "$PULL_TO/"; then
+    notify -u critical backup "pulling $HOST's snapshots failed"
+    return 1
+  fi
+  remote "touch '$PULL_FROM/.pulled'"
+  mapfile -t all < <(find "$PULL_TO" -maxdepth 1 -type f -name '*.tar.gz' -printf '%f\n' | sort)
+  n=${#all[@]}
+  for ((i = 0; i < n - PULL_KEEP; i++)); do rm -f "$PULL_TO/${all[i]}"; done
+  [[ "$mode" == auto ]] || echo "pulled $HOST's snapshots into $PULL_TO, newest ${all[n - 1]:-none}"
+}
+
 status() {
   local last
   last=$(cat "$STATE/last" 2>/dev/null) || { echo "no backup yet"; return 0; }
@@ -126,7 +156,8 @@ status() {
 case "${1:-}" in
   "")         run normal ;;
   --force)    run force ;;
-  --auto)     run auto ;;
+  --auto)     rc=0; run auto || rc=$?; pull auto || rc=$?; exit "$rc" ;;
+  pull)       pull normal ;;
   list)       snapshots ;;
   status)     status ;;
   restore)    shift; restore "$@" ;;
