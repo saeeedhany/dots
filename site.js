@@ -4,6 +4,7 @@ const THEMES = {
   construct: ['phosphor greens over code rain', '#050a07', '#cfe9d6', '#57dd7f', '#72d98c', '#dd7a72', '#b193c4'],
   grey: ['the onyx look, cream text and a gold accent', '#2a2826', '#ccc3b8', '#c8a46b', '#8aa66a', '#c2716a', '#a8879a'],
   gruvbox: ['gruvbox dark, hard', '#1d2021', '#ebdbb2', '#83a598', '#b8bb26', '#fb4934', '#b16286'],
+  petrol: ['a deep petrol blue with a copper accent', '#1b262c', '#d3dade', '#c2947a', '#98c27a', '#c27a7a', '#c27aaa'],
   white: ['soft warm off white', '#e8e6e1', '#3a3633', '#7f603a', '#5f6a2c', '#a8423a', '#8a4f72']
 };
 const KEYS = ['bg', 'bg1', 'line', 'fg', 'fg1', 'fg2', 'accent', 'green', 'red', 'blue', 'magenta', 'cyan'];
