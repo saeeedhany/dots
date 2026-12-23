@@ -10,3 +10,4 @@ map('t', 'kj', [[<C-\><C-n>]], { desc = 'Exit terminal mode' })
 
 -- Fuzzy find files
 map('n', '<C-p>', '<cmd>Telescope find_files<cr>', { desc = 'Find files' })
+map('n', '<leader>/', '<cmd>Telescope yusr<cr>', { desc = 'Search text, Arabic however it was written' })
