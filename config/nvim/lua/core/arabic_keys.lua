@@ -13,8 +13,30 @@ for arabic, latin in pairs(keys) do
 end
 vim.opt.langmap = table.concat(map, ",")
 
+local pressed = ""
+vim.on_key(function(_, typed)
+  if typed and typed ~= "" then
+    pressed = typed
+  end
+end, vim.api.nvim_create_namespace("arabic_keys"))
+
+local function arabic()
+  return pressed:find("[\194-\244]") ~= nil
+end
+
 for pair, latin in pairs({ gh = "b", gH = "G", gY = "T" }) do
-  vim.keymap.set({ "n", "x", "o" }, pair, latin)
+  vim.keymap.set({ "n", "x" }, pair, function()
+    local count = vim.v.count > 0 and vim.v.count or ""
+    vim.api.nvim_feedkeys(count .. (arabic() and latin or pair), "n", false)
+  end)
+end
+
+for pair, motion in pairs({ gh = "%sb", gH = "V%sG" }) do
+  vim.keymap.set("o", pair, function()
+    if arabic() then
+      vim.cmd.normal({ motion:format(vim.v.count > 0 and vim.v.count or ""), bang = true })
+    end
+  end)
 end
 
 local function spelled(line)
