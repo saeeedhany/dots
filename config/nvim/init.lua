@@ -20,6 +20,8 @@ require("lazy").setup("plugins", {
     change_detection = { notify = false },
 })
 
+require('core.arabic_keys')
+
 local augroup = vim.api.nvim_create_augroup
 local autocmd = vim.api.nvim_create_autocmd
 
