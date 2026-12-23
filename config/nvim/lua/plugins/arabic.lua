@@ -1,3 +1,3 @@
 return {
-    { "saeeedhany/yusr", lazy = false },
+    { "bilarabiya/yusr", lazy = false },
 }
