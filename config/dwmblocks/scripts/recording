@@ -1,5 +1,6 @@
 #!/bin/sh
 proc="${RECORD_PROC:-/proc}"
+state="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/rec.state"
 now=$(date +%s)
 
 since_boot() {
@@ -36,6 +37,17 @@ for d in "$proc"/[0-9]*; do
 		;;
 	ffmpeg)
 		tr '\0' ' ' < "$d/cmdline" 2>/dev/null | grep -qE 'x11grab|kmsgrab' && show "$(since_boot "$d")"
+		;;
+	gpu-screen-reco)
+		mode= pid= value=
+		[ -r "$state" ] && read -r mode pid value < "$state"
+		if [ "$pid" = "${d##*/}" ] && [ "$mode" = paused ]; then
+			printf '\003[󰏤 PAUSED %d:%02d]\001\n' $((value / 60)) $((value % 60))
+			exit 0
+		elif [ "$pid" = "${d##*/}" ] && [ "$mode" = running ]; then
+			show "$value"
+		fi
+		show "$(since_boot "$d")"
 		;;
 	simplescreenrec|peek|vokoscreenNG|kooha|recordmydesktop|wf-recorder)
 		show "$(since_boot "$d")"

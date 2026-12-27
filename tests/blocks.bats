@@ -53,6 +53,16 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   [ "$(rec)" = $'\003'"[$R REC 1:02:05]"$'\001' ]
 }
 
+@test "a paused recording shows PAUSED with the time held still" {
+  export XDG_RUNTIME_DIR="$P"
+  echo gpu-screen-reco > "$P/200/comm"
+  started gpu-screen-reco 300
+  echo "paused 200 75" > "$P/rec.state"
+  [[ "$(rec)" == *"PAUSED 1:15]"* ]]
+  echo "paused 999 75" > "$P/rec.state"
+  [ "$(rec)" = $'\003'"[$R REC 5:00]"$'\001' ]
+}
+
 @test "a recording whose start is unknown still shows REC, without a time" {
   echo obs > "$P/200/comm"
   ln -s "/gone/video.mkv" "$P/200/fd/4"

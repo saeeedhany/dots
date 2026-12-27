@@ -73,3 +73,18 @@ super + ctrl + a
 # Open a terminal on another machine
 super + r
     remote
+
+super + shift + r
+    rec select
+
+super + ctrl + r
+    rec full
+
+super + ctrl + shift + r
+    rec area
+
+super + ctrl + p
+    rec pause
+
+super + ctrl + s
+    rec stop
