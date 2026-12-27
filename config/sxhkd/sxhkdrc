@@ -88,3 +88,6 @@ super + ctrl + p
 
 super + ctrl + s
     rec stop
+
+super + ctrl + l
+    rec last
