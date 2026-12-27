@@ -94,3 +94,9 @@ super + ctrl + l
 
 super + ctrl + m
     rec mic
+
+super + ctrl + b
+    rec replay
+
+super + ctrl + v
+    rec save

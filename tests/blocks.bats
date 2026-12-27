@@ -63,6 +63,20 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   [ "$(rec)" = $'\003'"[$R REC 5:00]"$'\001' ]
 }
 
+@test "instant replay shows REPLAY, and a real recording wins over it" {
+  export XDG_RUNTIME_DIR="$P"
+  echo gpu-screen-reco > "$P/200/comm"
+  started gpu-screen-reco 300
+  echo "running 200 1" > "$P/rec.replay.state"
+  [[ "$(rec)" == *"REPLAY]"* ]]
+  mkdir -p "$P/300"
+  echo gpu-screen-reco > "$P/300/comm"
+  echo "running 300 $(date +%s)" > "$P/rec.state"
+  [[ "$(rec)" == *"REC 0:0"* ]]
+  rm "$P/200/comm" "$P/300/comm"
+  [ -z "$(rec)" ]
+}
+
 @test "a recording whose start is unknown still shows REC, without a time" {
   echo obs > "$P/200/comm"
   ln -s "/gone/video.mkv" "$P/200/fd/4"

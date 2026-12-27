@@ -1,6 +1,10 @@
 #!/bin/sh
 proc="${RECORD_PROC:-/proc}"
 state="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/rec.state"
+replaystate="${state%rec.state}rec.replay.state"
+replay=
+[ -r "$replaystate" ] && read -r _ replay _ < "$replaystate"
+replaying=
 now=$(date +%s)
 
 since_boot() {
@@ -39,6 +43,10 @@ for d in "$proc"/[0-9]*; do
 		tr '\0' ' ' < "$d/cmdline" 2>/dev/null | grep -qE 'x11grab|kmsgrab' && show "$(since_boot "$d")"
 		;;
 	gpu-screen-reco)
+		if [ "${d##*/}" = "$replay" ]; then
+			replaying=1
+			continue
+		fi
 		mode= pid= value=
 		[ -r "$state" ] && read -r mode pid value < "$state"
 		if [ "$pid" = "${d##*/}" ] && [ "$mode" = paused ]; then
@@ -54,3 +62,6 @@ for d in "$proc"/[0-9]*; do
 		;;
 	esac
 done
+
+[ -n "$replaying" ] && printf '\002[󰑙 REPLAY]\001\n'
+exit 0
