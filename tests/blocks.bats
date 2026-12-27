@@ -77,6 +77,20 @@ srv() { "$REPO_ROOT/config/dwmblocks/scripts/server" "$@"; }
   [ -z "$(rec)" ]
 }
 
+@test "shown keys are always visible in the bar, alone or next to a recording" {
+  export XDG_RUNTIME_DIR="$P"
+  echo 200 > "$P/rec.keys.lock"
+  echo rec-keys > "$P/200/comm"
+  [[ "$(rec)" == *"KEYS]"* ]]
+  [ "$(rec | wc -l)" = 1 ]
+  mkdir -p "$P/300"
+  echo gpu-screen-reco > "$P/300/comm"
+  echo "running 300 $(date +%s)" > "$P/rec.state"
+  [[ "$(rec)" == *"KEYS]"*"REC 0:0"* ]]
+  echo sh > "$P/200/comm"
+  [[ "$(rec)" != *"KEYS]"* ]]
+}
+
 @test "a recording whose start is unknown still shows REC, without a time" {
   echo obs > "$P/200/comm"
   ln -s "/gone/video.mkv" "$P/200/fd/4"

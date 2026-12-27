@@ -5,6 +5,8 @@ replaystate="${state%rec.state}rec.replay.state"
 replay=
 [ -r "$replaystate" ] && read -r _ replay _ < "$replaystate"
 replaying=
+keys=
+read -r pid 2>/dev/null < "${state%rec.state}rec.keys.lock" && [ "$(cat "$proc/$pid/comm" 2>/dev/null)" = rec-keys ] && keys='\003[󰌌 KEYS]\001 '
 now=$(date +%s)
 
 since_boot() {
@@ -21,9 +23,9 @@ show() {
 		else
 			t=$(printf '%d:%02d' $((s / 60)) $((s % 60)))
 		fi
-		printf '\003[󰑊 REC %s]\001\n' "$t"
+		printf "$keys"'\003[󰑊 REC %s]\001\n' "$t"
 	else
-		printf '\003[󰑊 REC]\001\n'
+		printf "$keys"'\003[󰑊 REC]\001\n'
 	fi
 	exit 0
 }
@@ -50,7 +52,7 @@ for d in "$proc"/[0-9]*; do
 		mode= pid= value=
 		[ -r "$state" ] && read -r mode pid value < "$state"
 		if [ "$pid" = "${d##*/}" ] && [ "$mode" = paused ]; then
-			printf '\003[󰏤 PAUSED %d:%02d]\001\n' $((value / 60)) $((value % 60))
+			printf "$keys"'\003[󰏤 PAUSED %d:%02d]\001\n' $((value / 60)) $((value % 60))
 			exit 0
 		elif [ "$pid" = "${d##*/}" ] && [ "$mode" = running ]; then
 			show "$value"
@@ -63,5 +65,6 @@ for d in "$proc"/[0-9]*; do
 	esac
 done
 
-[ -n "$replaying" ] && printf '\002[󰑙 REPLAY]\001\n'
+[ -n "$replaying" ] && printf "$keys"'\002[󰑙 REPLAY]\001\n'
+[ -z "$replaying" ] && [ -n "$keys" ] && printf "${keys% }\n"
 exit 0
