@@ -91,3 +91,6 @@ super + ctrl + s
 
 super + ctrl + l
     rec last
+
+super + ctrl + m
+    rec mic
