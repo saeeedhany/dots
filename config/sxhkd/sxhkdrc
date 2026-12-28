@@ -101,6 +101,9 @@ super + ctrl + m
 super + ctrl + k
     rec keys
 
+super + ctrl + c
+    rec clicks
+
 super + ctrl + b
     rec replay
 
