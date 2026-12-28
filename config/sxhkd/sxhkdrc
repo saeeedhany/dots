@@ -98,6 +98,9 @@ super + ctrl + shift + a
 super + ctrl + m
     rec mic
 
+super + ctrl + o
+    rec app
+
 super + ctrl + k
     rec keys
 
