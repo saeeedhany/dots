@@ -110,6 +110,9 @@ super + ctrl + c
 super + ctrl + z
     rec zoom
 
+super + ctrl + d
+    rec draw
+
 super + ctrl + b
     rec replay
 
