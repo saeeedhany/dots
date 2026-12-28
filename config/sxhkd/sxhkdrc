@@ -104,6 +104,9 @@ super + ctrl + k
 super + ctrl + c
     rec clicks
 
+super + ctrl + z
+    rec zoom
+
 super + ctrl + b
     rec replay
 
