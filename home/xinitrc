@@ -3,6 +3,7 @@ if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && [ ! -S "${XDG_RUNTIME_DIR:-/nonexistent
 	exec dbus-run-session sh "$HOME/.xinitrc"
 fi
 setxkbmap -layout us,ara -option '' -option caps:swapescape,grp:alt_shift_toggle,lv3:ralt_alt
+export GTK_IM_MODULE=xim
 export QT_QPA_PLATFORMTHEME=qt5ct
 if [ -d /run/systemd/system ]; then
 	dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
