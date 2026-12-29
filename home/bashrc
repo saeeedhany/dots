@@ -18,18 +18,57 @@ _theme_rgb() {
   printf '%d;%d;%d' "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"
 }
 
-_git_branch() {
-  local branch
-  branch=$(git symbolic-ref --short -q HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null) || return
-  printf ' %s' "$branch"
+_short_path() {
+  local p=$1 out= part parts i n
+  if [[ $p == "$HOME" || $p == "$HOME"/* ]]; then
+    out='~'
+    p=${p#"$HOME"}
+  fi
+  if [[ -z $p ]]; then REPLY=$out; return; fi
+  if [[ $p == / ]]; then REPLY=/; return; fi
+  IFS=/ read -ra parts <<<"${p#/}"
+  n=${#parts[@]}
+  for ((i = 0; i < n - 1; i++)); do
+    part=${parts[i]}
+    if [[ $part == .* ]]; then out+=/${part:0:2}; else out+=/${part:0:1}; fi
+  done
+  REPLY=$out/${parts[n - 1]}
+}
+
+_git_state() {
+  local line head= oid= ab= dirty= a b
+  REPLY=
+  while IFS= read -r line; do
+    case $line in
+      '# branch.oid '*) oid=${line#'# branch.oid '} ;;
+      '# branch.head '*) head=${line#'# branch.head '} ;;
+      '# branch.ab '*) ab=${line#'# branch.ab '} ;;
+      '#'*) ;;
+      *) dirty='*' ;;
+    esac
+  done < <(git status --porcelain=v2 --branch 2>/dev/null)
+  [[ -n $head ]] || return 0
+  [[ $head == '(detached)' ]] && head=${oid:0:7}
+  REPLY=" $head$dirty"
+  if [[ -n $ab ]]; then
+    a=${ab%% *}; a=${a#+}
+    b=${ab##* }; b=${b#-}
+    ((a)) && REPLY+=" ↑$a"
+    ((b)) && REPLY+=" ↓$b"
+  fi
+  return 0
 }
 
 _c_ok=$'\e[38;2;'"$(_theme_rgb accent '#c8a46b')m"
 _c_err=$'\e[38;2;'"$(_theme_rgb red '#c2716a')m"
 _mark=$_c_ok
 _took=
+_prompt_pwd=
+_prompt_git=
 _prompt_status() {
   if (($1)); then _mark=$_c_err; else _mark=$_c_ok; fi
+  _short_path "$PWD"; _prompt_pwd=$REPLY
+  _git_state; _prompt_git=$REPLY
   _took=
   if [[ -n $_t0 ]]; then
     local d=$((SECONDS - _t0))
@@ -53,7 +92,7 @@ if ((EUID == 0)); then
   _prompt_title="root $_prompt_title"
 fi
 
-PS1="\[\e]0;$_prompt_title\w\a\]$_prompt_host\[\e[38;2;$(_theme_rgb fg '#ccc3b8')m\]\w\[\e[38;2;$(_theme_rgb fg2 '#7c7771')m\]\$(_git_branch)\${_took} \[\${_mark}\]❯\[\e[0m\] "
+PS1="\[\e]0;$_prompt_title\w\a\]$_prompt_host\[\e[38;2;$(_theme_rgb fg '#ccc3b8')m\]\${_prompt_pwd}\[\e[38;2;$(_theme_rgb fg2 '#7c7771')m\]\${_prompt_git}\${_took} \[\${_mark}\]❯\[\e[0m\] "
 PS2="\[\e[38;2;$(_theme_rgb fg2 '#7c7771')m\]❯\[\e[0m\] "
 
 LS_COLORS="di=1;38;2;$(_theme_rgb blue '#7b99a8'):fi=0;38;2;$(_theme_rgb fg '#ccc3b8'):ln=0;38;2;$(_theme_rgb color6 '#7fa39a'):ex=1;38;2;$(_theme_rgb accent '#c8a46b')"

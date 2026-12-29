@@ -84,6 +84,36 @@ teardown() {
   [[ "$output" == *yes ]]
 }
 
+@test "the prompt path keeps one letter of each parent folder" {
+  ln -s "$REPO_ROOT/home/bashrc" "$HOME/.bashrc"
+  run bash -ic '
+    for p in "$HOME" "$HOME/code/gits/saeeedhany/dots" "$HOME/.config/nvim" /etc/systemd/system / /usr; do
+      _short_path "$p"; printf "[%s]" "$REPLY"
+    done' 2>/dev/null
+  [[ "$output" == *"[~][~/c/g/s/dots][~/.c/nvim][/e/s/system][/][/usr]" ]]
+}
+
+@test "the prompt shows the branch, a star for changes, and arrows for unpushed and unpulled commits" {
+  ln -s "$REPO_ROOT/home/bashrc" "$HOME/.bashrc"
+  g() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main "$@" >/dev/null 2>&1; }
+  g init --bare "$HOME/origin.git"
+  g clone "$HOME/origin.git" "$HOME/a"
+  g -C "$HOME/a" commit --allow-empty -m one
+  g -C "$HOME/a" push origin HEAD:main
+  g clone "$HOME/origin.git" "$HOME/b"
+  g -C "$HOME/b" commit --allow-empty -m two
+  g -C "$HOME/b" push origin HEAD:main
+  state() { (cd "$1" && bash -ic '_git_state; printf "[%s]" "$REPLY"' 2>/dev/null); }
+  [[ "$(state "$HOME/a")" == *"[ main]" ]]
+  touch "$HOME/a/new"
+  [[ "$(state "$HOME/a")" == *"[ main*]" ]]
+  g -C "$HOME/a" commit --allow-empty -m three
+  g -C "$HOME/a" commit --allow-empty -m four
+  g -C "$HOME/a" fetch
+  [[ "$(state "$HOME/a")" == *"[ main* ↑2 ↓1]" ]]
+  [[ "$(state "$HOME")" == *"[]" ]]
+}
+
 @test "a root shell says root in red before anything else" {
   grep -q 'EUID == 0' "$REPO_ROOT/home/bashrc"
   grep -q "red '#c2716a')m\\\\]root" "$REPO_ROOT/home/bashrc"
