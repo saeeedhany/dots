@@ -45,6 +45,17 @@ theme <name>                   also repaints the Glance dashboard on the host (s
 
 Copies made in nvim or tmux on the server land in this machine's clipboard. The bar shows the server in the accent color, its temperature and the age of the last backup, and turns red when it is offline or the backup is over 21 days old. A screen recording shows up in red with its running time.
 
+## Sandbox
+
+```
+sandbox                        your desktop in a window, in a home whose changes are thrown away on exit
+sandbox -s 1280x720            the same, at another size
+sandbox <command>              one command the same way: sandbox bash, sandbox ./install.sh
+sandbox -x <command>           and let it open windows on your real screen
+```
+
+Inside, every file in your home is there, but nothing you change survives, except what you save in `~/sandbox`. The system is read only, `/tmp` is private, your running programs are hidden (so `theme` repaints only the sandbox), and the prompt starts with `sandbox`. Press ctrl+shift in the window to give it the keyboard, and again to take it back. It still shares the network, so it is for trying things safely, not for running something you do not trust.
+
 ## Included Configurations
 
 This repository contains configuration files for the following tools:

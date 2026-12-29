@@ -91,6 +91,10 @@ if ((EUID == 0)); then
   _prompt_host="\[\e[1;38;2;$(_theme_rgb red '#c2716a')m\]root\[\e[0m\] $_prompt_host"
   _prompt_title="root $_prompt_title"
 fi
+if [[ -n ${SANDBOX:-} ]]; then
+  _prompt_host="\[\e[1;38;2;$(_theme_rgb accent '#c8a46b')m\]sandbox\[\e[0m\] $_prompt_host"
+  _prompt_title="sandbox $_prompt_title"
+fi
 
 PS1="\[\e]0;$_prompt_title\w\a\]$_prompt_host\[\e[38;2;$(_theme_rgb fg '#ccc3b8')m\]\${_prompt_pwd}\[\e[38;2;$(_theme_rgb fg2 '#7c7771')m\]\${_prompt_git}\${_took} \[\${_mark}\]❯\[\e[0m\] "
 PS2="\[\e[38;2;$(_theme_rgb fg2 '#7c7771')m\]❯\[\e[0m\] "

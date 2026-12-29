@@ -58,6 +58,8 @@ imagemagick
 
 # tests (headless X for the suckless pixel tests)
 xorg-server-xvfb
+bubblewrap
+xorg-server-xephyr
 
 # fonts (st and dmenu ask for 0xProto Nerd Font)
 ttf-0xproto-nerd

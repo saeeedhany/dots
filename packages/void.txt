@@ -66,6 +66,9 @@ ImageMagick
 
 xorg-server-xvfb
 
+bubblewrap
+xorg-server-xephyr
+
 fontconfig
 noto-fonts-ttf
 noto-fonts-ttf-extra

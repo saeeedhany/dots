@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+. "$REPO_ROOT/lib/log.sh"
+
+usage() {
+  cat <<'USAGE'
+usage: sandbox [-s WxH]          your desktop in a window, with a throwaway home
+       sandbox [-x] <command> ...  run one command with a throwaway home
+                                 -x lets it open windows on your real screen
+       sandbox -h                this help
+
+Inside, all your files are there, but every change is thrown away on exit.
+Only ~/sandbox is real: what you save there stays.
+The system is read only, /tmp is private, and your running programs are hidden.
+In the window, press ctrl+shift to give it the keyboard, and again to take it back.
+USAGE
+}
+
+drop="$HOME/sandbox"
+runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+jail_args() {
+  JAIL=(
+    --unshare-all --share-net --die-with-parent
+    --ro-bind / /
+    --dev /dev
+    --dev-bind-try /dev/dri /dev/dri
+    --proc /proc
+    --tmpfs /tmp
+    --overlay-src "$HOME" --tmp-overlay "$HOME"
+    --bind "$drop" "$drop"
+    --perms 0700 --tmpfs "$runtime"
+    --setenv XDG_RUNTIME_DIR "$runtime"
+    --setenv SANDBOX 1
+    --unsetenv DBUS_SESSION_BUS_ADDRESS
+    --unsetenv TMUX --unsetenv TMUX_PANE --unsetenv TMUX_TMPDIR
+  )
+  local n
+  if [[ -n "${1:-}" ]]; then
+    n="${1#*:}"
+    n="${n%%.*}"
+    JAIL+=(--setenv DISPLAY "$1" --bind-try "/tmp/.X11-unix/X$n" "/tmp/.X11-unix/X$n")
+    if [[ -n "${XAUTHORITY:-}" && -f "$XAUTHORITY" ]]; then
+      JAIL+=(--ro-bind "$XAUTHORITY" "$XAUTHORITY")
+    fi
+  else
+    JAIL+=(--unsetenv DISPLAY)
+  fi
+}
+
+free_display() {
+  local n=1
+  while [[ -e "/tmp/.X11-unix/X$n" || -e "/tmp/.X$n-lock" ]]; do n=$((n + 1)); done
+  printf '%s' "$n"
+}
+
+desktop() {
+  local size="$1" n status=0
+  [[ -n "${DISPLAY:-}" ]] || die "no X display: start sandbox from your desktop, or give it a command"
+  command -v Xephyr >/dev/null || die "Xephyr is not installed (xorg-server-xephyr)"
+  n="$(free_display)"
+  Xephyr ":$n" -screen "$size" -resizeable -title sandbox -nolisten tcp >/dev/null 2>&1 &
+  XEPHYR=$!
+  trap 'kill "$XEPHYR" 2>/dev/null; wait "$XEPHYR" 2>/dev/null || true' EXIT
+  for _ in $(seq 100); do
+    [[ -S "/tmp/.X11-unix/X$n" ]] && break
+    kill -0 "$XEPHYR" 2>/dev/null || die "Xephyr did not start"
+    sleep 0.05
+  done
+  [[ -S "/tmp/.X11-unix/X$n" ]] || die "Xephyr did not start"
+  jail_args ":$n"
+  if [[ -f "$HOME/.xinitrc" ]]; then
+    bwrap "${JAIL[@]}" sh "$HOME/.xinitrc" || status=$?
+  else
+    bwrap "${JAIL[@]}" dwm || status=$?
+  fi
+  return "$status"
+}
+
+main() {
+  local size=1600x900 screen=
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      -h | --help) usage; return 0 ;;
+      -s)
+        [[ "${2:-}" =~ ^[0-9]+x[0-9]+$ ]] || die "-s wants a size like 1600x900"
+        size="$2"
+        shift 2
+        ;;
+      -x) screen="${DISPLAY:-}"; shift ;;
+      *) break ;;
+    esac
+  done
+  command -v bwrap >/dev/null || die "bubblewrap is not installed"
+  mkdir -p "$drop"
+  if [[ $# -eq 0 ]]; then
+    desktop "$size"
+  else
+    jail_args "$screen"
+    exec bwrap "${JAIL[@]}" "$@"
+  fi
+}
+
+main "$@"
