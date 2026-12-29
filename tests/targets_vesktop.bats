@@ -57,12 +57,27 @@ teardown() { teardown_fake_home; }
   [ "$status" -eq 1 ]
 }
 
+alone() {
+  command -v bwrap >/dev/null || skip "bubblewrap not installed"
+  bwrap --dev-bind / / --unshare-pid --proc /proc bash -c '
+    source "$1/lib/log.sh"; source "$1/lib/targets/vesktop.sh"
+    "${@:2}" & p=$!
+    sleep 0.2
+    reload_vesktop
+    kill "$p"' _ "$REPO_ROOT" "$@"
+}
+
 @test "a command line that merely mentions vesktop is not Vesktop running" {
-  source "$REPO_ROOT/lib/log.sh"; source "$REPO_ROOT/lib/targets/vesktop.sh"
-  bash -c 'sleep 5 # vesktop/themes' & p=$!
-  run reload_vesktop
-  kill "$p"
+  run alone bash -c 'sleep 5 # vesktop/themes'
+  [ "$status" -eq 0 ]
   [[ "$output" != *"Ctrl+R"* ]]
+}
+
+@test "a running Vesktop gets the Ctrl+R hint" {
+  cp "$(command -v sleep)" "$BATS_TEST_TMPDIR/vesktop"
+  run alone "$BATS_TEST_TMPDIR/vesktop" 5
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Ctrl+R"* ]]
 }
 
 @test "theme_fill follows a theme switch inside one run" {
