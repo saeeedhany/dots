@@ -1,17 +1,31 @@
 #!/usr/bin/env bash
-# Flat wallpaper in the theme's bg, kept in ~/pictures/wallpapers/<theme>.png
+# Flat wallpaper in the theme's bg, kept in ~/pictures/wallpapers/<theme>.png,
+# or the theme's own picture when the repo has wallpapers/<theme>.jpg
 # shellcheck disable=SC2154 # theme variables are set by theme_load
 
-wallpaper_path() { printf '%s/pictures/wallpapers/%s.png' "$HOME" "$THEME"; }
+wallpaper_picture() { printf '%s/wallpapers/%s.jpg' "$REPO_ROOT" "$THEME"; }
+
+wallpaper_path() {
+  if [[ -f "$(wallpaper_picture)" ]]; then
+    printf '%s/pictures/wallpapers/%s.jpg' "$HOME" "$THEME"
+  else
+    printf '%s/pictures/wallpapers/%s.png' "$HOME" "$THEME"
+  fi
+}
 
 render_wallpaper() {
-  local out have
+  local out have pic
   out="$(wallpaper_path)"
+  pic="$(wallpaper_picture)"
+  mkdir -p "$(dirname "$out")"
+  if [[ -f "$pic" ]]; then
+    cmp -s "$pic" "$out" || cp "$pic" "$out"
+    return 0
+  fi
   if [[ -f "$out" ]]; then
     have="#$(magick "$out" -format '%[hex:p{0,0}]' info: 2>/dev/null | tr 'A-F' 'a-f' | cut -c1-6)"
     [[ "$have" == "$bg" ]] && return 0
   fi
-  mkdir -p "$(dirname "$out")"
   magick -size 1920x1080 "xc:$bg" "PNG24:$out"
 }
 

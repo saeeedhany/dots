@@ -44,6 +44,12 @@ teardown() { teardown_fake_home; }
   [ "$(stat -c %Y "$HOME/pictures/wallpapers/blue.png")" = "$before" ]
 }
 
+@test "theme storm uses its painting as the wallpaper" {
+  "$REPO_ROOT/theme" storm
+  cmp -s "$REPO_ROOT/wallpapers/storm.jpg" "$HOME/pictures/wallpapers/storm.jpg"
+  [ ! -e "$HOME/pictures/wallpapers/storm.png" ]
+}
+
 @test "an unknown theme writes nothing and keeps the current one" {
   "$REPO_ROOT/theme" grey
   run "$REPO_ROOT/theme" purple
