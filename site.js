@@ -5,6 +5,7 @@ const THEMES = {
   grey: ['the onyx look, cream text and a gold accent', '#2a2826', '#ccc3b8', '#c8a46b', '#8aa66a', '#c2716a', '#a8879a'],
   gruvbox: ['gruvbox dark, hard', '#1d2021', '#ebdbb2', '#83a598', '#b8bb26', '#fb4934', '#b16286'],
   petrol: ['a deep petrol blue with a copper accent', '#1b262c', '#d3dade', '#c2947a', '#98c27a', '#c27a7a', '#c27aaa'],
+  storm: ['a dimmed oil painting of a storm over the prairie', '#1c2023', '#d8d4bd', '#c8ad6e', '#9aae6c', '#c47b62', '#b08ca4'],
   white: ['soft warm off white', '#e8e6e1', '#3a3633', '#7f603a', '#5f6a2c', '#a8423a', '#8a4f72']
 };
 const KEYS = ['bg', 'bg1', 'line', 'fg', 'fg1', 'fg2', 'accent', 'green', 'red', 'blue', 'magenta', 'cyan'];

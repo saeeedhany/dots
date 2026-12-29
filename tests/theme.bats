@@ -8,9 +8,9 @@ setup() {
   source "$REPO_ROOT/lib/theme.sh"
 }
 
-@test "theme_names lists the seven themes" {
+@test "theme_names lists the eight themes" {
   run theme_names
-  [ "$(printf '%s' "$output" | paste -sd' ')" = "black blue construct grey gruvbox petrol white" ]
+  [ "$(printf '%s' "$output" | paste -sd' ')" = "black blue construct grey gruvbox petrol storm white" ]
 }
 
 @test "THEME_KEYS has 39 keys" {
