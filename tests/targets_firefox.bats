@@ -88,3 +88,43 @@ teardown() { teardown_fake_home; }
   grep -q '#13161b' "$Z/z1.Default (release)/chrome/userChrome.css"
   grep -qF 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' "$Z/z1.Default (release)/user.js"
 }
+
+@test "userChrome overrides every color an installed Firefox theme can set, by Firefox's current names" {
+  "$REPO_ROOT/theme" blue >/dev/null
+  f="$FF/abc.default-release/chrome/userChrome.css"
+  for v in toolbar-background-color toolbar-text-color \
+           toolbar-field-background-color toolbar-field-text-color toolbar-field-border-color \
+           toolbar-field-background-color-focus toolbar-field-text-color-focus toolbar-field-border-color-focus \
+           lwt-toolbar-field-highlight lwt-toolbar-field-highlight-text \
+           panel-background-color panel-text-color panel-border-color \
+           urlbarview-background-color-selected urlbarview-text-color-selected urlbarview-background-color-hover \
+           tab-background-color-selected tab-text-color-selected lwt-tab-line-color tab-icon-fill-loading \
+           sidebar-background-color sidebar-text-color sidebar-border-color \
+           toolbarbutton-icon-fill toolbarbutton-icon-fill-attention \
+           newtab-background-color newtab-background-color-secondary newtab-text-primary-color tabpanel-background-color \
+           chrome-content-separator-color toolbarseparator-color tabs-navbar-separator-color; do
+    grep -qE -- "--$v: #[0-9a-f]{6} !important;" "$f" || { echo "not set: --$v"; return 1; }
+  done
+}
+
+@test "the open address bar uses the theme, not an installed theme's green" {
+  "$REPO_ROOT/theme" storm >/dev/null
+  f="$FF/abc.default-release/chrome/userChrome.css"
+  grep -qx '  --toolbar-field-background-color-focus: #272d31 !important;' "$f"
+  grep -qx '  --toolbar-field-border-color-focus: #c8ad6e !important;' "$f"
+  grep -qx '  --urlbarview-background-color-selected: #3e474e !important;' "$f"
+}
+
+@test "the address bar colors follow every theme" {
+  source "$REPO_ROOT/lib/log.sh"; source "$REPO_ROOT/lib/theme.sh"
+  f="$FF/abc.default-release/chrome/userChrome.css"
+  while read -r n; do
+    "$REPO_ROOT/theme" "$n" >/dev/null
+    theme_load "$n"
+    grep -qx "  --toolbar-field-background-color-focus: $bg3 !important;" "$f" || { echo "$n: focus bg"; return 1; }
+    grep -qx "  --toolbar-field-border-color-focus: $accent !important;" "$f" || { echo "$n: focus border"; return 1; }
+    grep -qx "  --panel-background-color: $bg1 !important;" "$f" || { echo "$n: panel"; return 1; }
+    grep -qx "  --urlbarview-background-color-selected: $line !important;" "$f" || { echo "$n: selected row"; return 1; }
+    ! grep -qiE '#(282828|689d6a)' "$f" || [ "$n" = gruvbox ] || { echo "$n: gruvbox colors left"; return 1; }
+  done < <(theme_names)
+}

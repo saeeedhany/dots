@@ -23,6 +23,36 @@
   --urlbarView-highlight-background: {{bg3}} !important;
   --urlbarView-highlight-color: {{fg}} !important;
   --color-accent-primary: {{accent}} !important;
+  --toolbar-background-color: {{bg}} !important;
+  --toolbar-text-color: {{fg}} !important;
+  --toolbar-field-background-color: {{bg2}} !important;
+  --toolbar-field-text-color: {{fg}} !important;
+  --toolbar-field-border-color: {{line}} !important;
+  --toolbar-field-background-color-focus: {{bg3}} !important;
+  --toolbar-field-text-color-focus: {{fg}} !important;
+  --toolbar-field-border-color-focus: {{accent}} !important;
+  --lwt-toolbar-field-highlight: {{accent}} !important;
+  --lwt-toolbar-field-highlight-text: {{bg}} !important;
+  --panel-background-color: {{bg1}} !important;
+  --panel-text-color: {{fg}} !important;
+  --panel-border-color: {{line}} !important;
+  --urlbarview-background-color-selected: {{line}} !important;
+  --urlbarview-text-color-selected: {{fg}} !important;
+  --urlbarview-background-color-hover: {{bg2}} !important;
+  --tab-background-color-selected: {{bg3}} !important;
+  --tab-text-color-selected: {{fg}} !important;
+  --lwt-tab-line-color: {{bg3}} !important;
+  --tab-icon-fill-loading: {{accent}} !important;
+  --sidebar-border-color: {{line}} !important;
+  --toolbarbutton-icon-fill: {{fg1}} !important;
+  --toolbarbutton-icon-fill-attention: {{accent}} !important;
+  --newtab-background-color: {{bg}} !important;
+  --newtab-background-color-secondary: {{bg1}} !important;
+  --newtab-text-primary-color: {{fg}} !important;
+  --tabpanel-background-color: {{bg}} !important;
+  --chrome-content-separator-color: {{line}} !important;
+  --toolbarseparator-color: {{line}} !important;
+  --tabs-navbar-separator-color: {{bg}} !important;
 }
 
 #navigator-toolbox,
