@@ -99,3 +99,98 @@ copy_repo() {
   a=$(generate_theme '#282828' | sed -n 's/^accent=//p')
   [[ "$(color_name "$a")" =~ ^(orange|yellow|brown)$ ]]
 }
+
+picture() {
+  magick -size 400x300 xc:'#1e2a36' \
+    -fill '#d9b25a' -draw 'rectangle 0,0 80,60' \
+    -fill '#e8e0c8' -draw 'rectangle 300,0 399,40' "$1"
+}
+
+hue_near() {
+  awk -v a="$(hex_hsl "$1" | cut -d' ' -f1)" -v b="$2" 'BEGIN { d = a - b; if (d < 0) d = -d; if (d > 180) d = 360 - d; exit !(d < 15) }'
+}
+
+@test "picture_seeds takes the bg from the main dark color and the accent from the most vivid one" {
+  picture "$BATS_TEST_TMPDIR/p.png"
+  read -r bg accent fg < <(picture_seeds "$BATS_TEST_TMPDIR/p.png")
+  hue_near "$bg" 210
+  hue_near "$accent" 42
+  hue_near "$fg" 45
+}
+
+@test "a theme built from picture seeds is complete, readable and dark" {
+  picture "$BATS_TEST_TMPDIR/p.png"
+  read -r bg accent fg < <(picture_seeds "$BATS_TEST_TMPDIR/p.png")
+  generate_theme "$bg" "$accent" "$fg" > "$BATS_TEST_TMPDIR/t"
+  theme_check "$BATS_TEST_TMPDIR/t"
+  hue_near "$(sed -n 's/^accent=//p' "$BATS_TEST_TMPDIR/t")" 42
+  awk -v l="$(luminance "$bg")" 'BEGIN { exit !(l < 0.05) }'
+}
+
+@test "hard pictures still give readable themes" {
+  for spec in xc:white xc:black xc:'#ff0000' xc:'#808080' plasma:fractal gradient:white-black; do
+    magick -size 120x90 "$spec" "$BATS_TEST_TMPDIR/h.png"
+    read -r bg accent fg < <(picture_seeds "$BATS_TEST_TMPDIR/h.png")
+    generate_theme "$bg" "$accent" "$fg" > "$BATS_TEST_TMPDIR/t"
+    run theme_check "$BATS_TEST_TMPDIR/t"
+    [ "$status" -eq 0 ] || { echo "$spec: $output"; return 1; }
+  done
+}
+
+@test "theme from saves the theme and a dimmed wallpaper, then applies it" {
+  copy_repo
+  picture "$BATS_TEST_TMPDIR/Night Sky.png"
+  run "$COPY/theme" from "$BATS_TEST_TMPDIR/Night Sky.png"
+  [ "$status" -eq 0 ]
+  [ -f "$COPY/themes/night-sky" ]
+  theme_check "$COPY/themes/night-sky"
+  ! grep -q '^#' "$COPY/themes/night-sky"
+  [ "$(cat "$HOME/.config/theme")" = night-sky ]
+  cmp -s "$COPY/wallpapers/night-sky.jpg" "$HOME/pictures/wallpapers/night-sky.jpg"
+  src=$(magick "$BATS_TEST_TMPDIR/Night Sky.png" -colorspace gray -format '%[fx:mean]' info:)
+  out=$(magick "$COPY/wallpapers/night-sky.jpg" -colorspace gray -format '%[fx:mean]' info:)
+  awk -v s="$src" -v o="$out" 'BEGIN { exit !(o < s * 0.85 && o > s * 0.70) }'
+  teardown_fake_home
+}
+
+@test "theme from takes a name and a dim amount" {
+  copy_repo
+  picture "$BATS_TEST_TMPDIR/p.png"
+  run "$COPY/theme" from "$BATS_TEST_TMPDIR/p.png" dusk --dim 0
+  [ "$status" -eq 0 ]
+  [ -f "$COPY/themes/dusk" ]
+  src=$(magick "$BATS_TEST_TMPDIR/p.png" -colorspace gray -format '%[fx:mean]' info:)
+  out=$(magick "$COPY/wallpapers/dusk.jpg" -colorspace gray -format '%[fx:mean]' info:)
+  awk -v s="$src" -v o="$out" 'BEGIN { d = s - o; if (d < 0) d = -d; exit !(d < 0.02) }'
+  teardown_fake_home
+}
+
+@test "theme from rejects a missing picture, a bad dim and a bad name" {
+  copy_repo
+  picture "$BATS_TEST_TMPDIR/p.png"
+  run "$COPY/theme" from "$BATS_TEST_TMPDIR/nope.png"
+  [ "$status" -eq 1 ]
+  echo text > "$BATS_TEST_TMPDIR/notes.png"
+  run "$COPY/theme" from "$BATS_TEST_TMPDIR/notes.png"
+  [ "$status" -eq 1 ]
+  run "$COPY/theme" from "$BATS_TEST_TMPDIR/p.png" --dim 120
+  [ "$status" -eq 1 ]
+  run "$COPY/theme" from "$BATS_TEST_TMPDIR/p.png" 'Bad Name'
+  [ "$status" -eq 1 ]
+  [ ! -e "$COPY/themes/p" ]
+  teardown_fake_home
+}
+
+@test "theme from never overwrites without --force when nobody can answer" {
+  copy_repo
+  picture "$BATS_TEST_TMPDIR/p.png"
+  cp "$COPY/themes/grey" "$BATS_TEST_TMPDIR/grey.orig"
+  run "$COPY/theme" from "$BATS_TEST_TMPDIR/p.png" grey </dev/null
+  [ "$status" -eq 1 ]
+  cmp "$COPY/themes/grey" "$BATS_TEST_TMPDIR/grey.orig"
+  [ ! -e "$COPY/wallpapers/grey.jpg" ]
+  run "$COPY/theme" from "$BATS_TEST_TMPDIR/p.png" grey --force </dev/null
+  [ "$status" -eq 0 ]
+  [ -f "$COPY/wallpapers/grey.jpg" ]
+  teardown_fake_home
+}

@@ -103,19 +103,21 @@ normalize_color() {
   printf '#%s' "$c"
 }
 
-# generate_theme <#bg>: prints a complete theme file
+# generate_theme <#bg> [#accent] [#fg]: prints a complete theme file
 generate_theme() {
   gen_awk "BEGIN {
-    bg = \"$1\"; hsl(bg, B); dark = isdark(bg); sg = dark ? 1 : -1
+    bg = \"$1\"; acc = \"${2:--}\"; ft = \"${3:--}\"
+    hsl(bg, B); dark = isdark(bg); sg = dark ? 1 : -1
     t[\"bg\"] = bg
     t[\"bg1\"] = shift(bg, sg * 0.015); t[\"bg2\"] = shift(bg, sg * 0.03); t[\"bg3\"] = shift(bg, sg * 0.05)
     t[\"line\"] = shift(bg, sg * 0.15); t[\"line2\"] = shift(bg, sg * 0.20)
-    fs = B[\"s\"] < 0.15 ? B[\"s\"] : 0.15
+    fh = B[\"h\"]; fs = B[\"s\"] < 0.15 ? B[\"s\"] : 0.15
+    if (ft != \"-\") { hsl(ft, F); fh = F[\"h\"]; fs = F[\"s\"] < 0.2 ? F[\"s\"] : 0.2 }
     split(dark ? \"0.85 0.62 0.50 0.42\" : \"0.22 0.38 0.48 0.55\", fl, \" \")
-    t[\"fg\"] = fix(hslhex(B[\"h\"], fs, fl[1]), bg, 4.5)
-    t[\"fg1\"] = fix(hslhex(B[\"h\"], fs, fl[2]), bg, 4.5)
-    t[\"fg2\"] = fix(hslhex(B[\"h\"], fs, fl[3]), bg, 3.0)
-    t[\"fg3\"] = hslhex(B[\"h\"], fs, fl[4])
+    t[\"fg\"] = fix(hslhex(fh, fs, fl[1]), bg, 4.5)
+    t[\"fg1\"] = fix(hslhex(fh, fs, fl[2]), bg, 4.5)
+    t[\"fg2\"] = fix(hslhex(fh, fs, fl[3]), bg, 3.0)
+    t[\"fg3\"] = hslhex(fh, fs, fl[4])
     S = clamp(B[\"s\"] * 0.5 + 0.25, 0.25, 0.55); L = dark ? 0.62 : 0.38; LB = L + sg * 0.08
     split(\"0 95 40 210 320 175\", hues, \" \")
     for (i = 1; i <= 6; i++) {
@@ -131,8 +133,9 @@ generate_theme() {
       t[\"color0\"] = fix(t[\"fg\"], bg, 4.5); t[\"color7\"] = t[\"fg1\"]; t[\"color8\"] = t[\"fg2\"]
       hsl(t[\"fg\"], o); t[\"color15\"] = fix(hslhex(o[\"h\"], o[\"s\"], 0.12), bg, 4.5)
     }
-    ah = neutral(bg) ? 38 : B[\"h\"] + 180
-    a = fix(hslhex(ah, S, L), bg, 4.5); t[\"accent\"] = a
+    ah = neutral(bg) ? 38 : B[\"h\"] + 180; as = S
+    if (acc != \"-\") { hsl(acc, A); ah = A[\"h\"]; as = clamp(A[\"s\"], 0.35, 0.6) }
+    a = fix(hslhex(ah, as, L), bg, 4.5); t[\"accent\"] = a
     t[\"accent_light1\"] = shift(a, sg * 0.06); t[\"accent_light2\"] = shift(a, sg * 0.11)
     t[\"accent_dark1\"] = mixh(a, bg, 20); t[\"accent_dark2\"] = mixh(a, bg, 35)
     t[\"accent_dark3\"] = mixh(a, bg, 50); t[\"accent_dark4\"] = mixh(a, bg, 62)
@@ -142,4 +145,27 @@ generate_theme() {
     n = split(\"${THEME_KEYS[*]}\", keys, \" \")
     for (i = 1; i <= n; i++) printf \"%s=%s\\n\", keys[i], t[keys[i]]
   }"
+}
+
+# picture_seeds <picture>: prints "bg accent fg" for generate_theme, "-" for none
+picture_seeds() {
+  magick "$1" -resize '160x160>' -colors 12 -depth 8 -format '%c' histogram:info: 2>/dev/null |
+    awk "$GEN_AWK"'
+      {
+        n = $1; sub(/:$/, "", n); n += 0
+        for (i = 2; i <= NF; i++) if ($i ~ /^#[0-9A-Fa-f]{6}/) { c = tolower(substr($i, 1, 7)); break }
+        hsl(c, o)
+        if (n > topn) { topn = n; top = c }
+        if (o["l"] <= 0.45 && n > darkn) { darkn = n; dark = c }
+        v = o["s"] * sqrt(n)
+        if (o["l"] >= 0.2 && o["l"] <= 0.85 && o["s"] >= 0.15 && v > accv) { accv = v; acc = c }
+        v = o["l"] * sqrt(n)
+        if (o["l"] >= 0.6 && o["s"] >= 0.05 && v > fgv) { fgv = v; fg = c }
+      }
+      END {
+        if (top == "") exit 1
+        if (dark == "") dark = top
+        hsl(dark, o)
+        printf "%s %s %s\n", hslhex(o["h"], o["s"] < 0.2 ? o["s"] : 0.2, 0.12), acc == "" ? "-" : acc, fg == "" ? "-" : fg
+      }'
 }

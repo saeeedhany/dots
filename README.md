@@ -138,6 +138,7 @@ While functionality comes first, visual consistency still matters:
   - `blue` cool dark slate
   - `white` soft warm off-white
   - `construct` phosphor greens over a layered code-rain wallpaper
+  - `storm` a dimmed oil painting of a prairie storm, with the painting as its wallpaper
 - A collection of curated **[Wallpapers](wallpapers)**
 
 ```
@@ -145,6 +146,11 @@ theme                 list themes, * marks the current one
 theme black           switch the whole machine
 theme new 2b2f2a      build a whole theme from one color and switch to it
 theme new 2b2f2a moss same, with your own name
+theme from sky.jpg    build a theme from a picture, and use it dimmed as the wallpaper
+theme from sky.jpg dusk --dim 30
+                      same, named dusk, with the wallpaper 30% darker (22% by default)
 ```
+
+`theme from` takes the background from the picture's main dark color, the accent from its most vivid color and the text tint from its brightest one. The dimmed copy goes in `wallpapers/<name>.jpg`, and that theme uses it as its wallpaper.
 
 To make one by hand, copy a file in `themes/` and change its colors. `theme` refuses a theme with a missing or malformed color and names it, and the tests refuse one whose text is hard to read.
