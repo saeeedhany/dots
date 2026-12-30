@@ -18,11 +18,13 @@ export REPO_ROOT
 # not run yet; theme and the linked tools live there.
 export PATH="$HOME/.local/bin:$PATH"
 
-STEPS=(check packages aur suckless lock links folders defaults wallpapers fonts theme network verify)
+STEPS=(check packages aur suckless lock links folders defaults wallpapers fonts theme glint network verify)
 OPTIONAL_STEPS=(server)
 SERVER=0
 SUCKLESS_URL="${SUCKLESS_URL:-https://github.com/saeeedhany/suckless}"
 SUCKLESS_DIR="${SUCKLESS_DIR:-$(dirname "$REPO_ROOT")/suckless}"
+GLINT_URL="${GLINT_URL:-https://github.com/saeeedhany/glint}"
+GLINT_DIR="${GLINT_DIR:-$(dirname "$REPO_ROOT")/glint}"
 DRY_RUN=0
 YES=0
 ALL=0
@@ -83,15 +85,20 @@ step_aur() {
   fi
 }
 
-step_suckless() {
-  if [[ -d "$SUCKLESS_DIR/.git" ]] && [[ "$(git -C "$SUCKLESS_DIR" remote get-url origin 2>/dev/null)" == "$SUCKLESS_URL"* ]]; then
-    run_cmd "update $SUCKLESS_DIR" git -C "$SUCKLESS_DIR" pull --ff-only
+fetch_repo() {
+  local url="$1" dir="$2"
+  if [[ -d "$dir/.git" ]] && [[ "$(git -C "$dir" remote get-url origin 2>/dev/null)" == "$url"* ]]; then
+    run_cmd "update $dir" git -C "$dir" pull --ff-only
   else
-    if [[ -e "$SUCKLESS_DIR" ]]; then
-      run_cmd "back up $SUCKLESS_DIR" mv "$SUCKLESS_DIR" "$SUCKLESS_DIR.bak.$(date +%s)"
+    if [[ -e "$dir" ]]; then
+      run_cmd "back up $dir" mv "$dir" "$dir.bak.$(date +%s)" || return 1
     fi
-    run_cmd "clone $SUCKLESS_URL" git clone "$SUCKLESS_URL" "$SUCKLESS_DIR"
+    run_cmd "clone $url" git clone "$url" "$dir"
   fi
+}
+
+step_suckless() {
+  fetch_repo "$SUCKLESS_URL" "$SUCKLESS_DIR"
   run_cmd "install suckless" make -C "$SUCKLESS_DIR" install
 }
 
@@ -141,6 +148,12 @@ step_fonts() {
 
 step_theme() { run_cmd "theme $THEME" "$REPO_ROOT/theme" "$THEME"; }
 
+step_glint() {
+  if ! { fetch_repo "$GLINT_URL" "$GLINT_DIR" && run_cmd "install glint" "$GLINT_DIR/install.sh"; }; then
+    warn "glint did not install, so super shift f does nothing yet: try ./install.sh --only glint again"
+  fi
+}
+
 step_verify() {
   if is_dry_run; then
     printf '[dry-run] verify\n'
@@ -150,7 +163,7 @@ step_verify() {
   while read -r line; do
     failures+=("$line")
   done < <(link_check || true)
-  for bin in dwm st dmenu dwmblocks slock theme nvim tmux; do
+  for bin in dwm st dmenu dwmblocks slock glint theme nvim tmux; do
     command -v "$bin" >/dev/null || failures+=("not on PATH: $bin")
   done
   fc-match '0xProto Nerd Font' 2>/dev/null | grep -q 0xProto || failures+=("font missing: 0xProto Nerd Font")

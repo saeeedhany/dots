@@ -8,6 +8,13 @@ libx11
 libxinerama
 libxft
 fribidi
+rust
+fontconfig
+libxcb
+libxkbcommon-x11
+tesseract
+tesseract-data-eng
+tesseract-data-ara
 
 # X session
 xorg-server

@@ -9,6 +9,15 @@ libXext-devel
 libXrandr-devel
 libxcrypt-devel
 fribidi-devel
+rust
+cargo
+fontconfig-devel
+libxcb-devel
+libxkbcommon-devel
+libgomp-devel
+tesseract-ocr-devel
+tesseract-ocr-eng
+tesseract-ocr-ara
 ncurses
 
 xorg-minimal

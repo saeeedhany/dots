@@ -13,7 +13,7 @@ git clone https://github.com/saeeedhany/dots
 ./dots/install.sh
 ```
 
-One command sets up everything: packages, the **[suckless](https://github.com/saeeedhany/suckless)** tools built from source, every config linked into place, wallpapers, fonts and a theme. It finishes by checking that everything landed, and tells you exactly what is missing if something did not.
+One command sets up everything: packages, the **[suckless](https://github.com/saeeedhany/suckless)** tools and **[Glint](https://github.com/saeeedhany/glint)** built from source, every config linked into place, wallpapers, fonts and a theme. It finishes by checking that everything landed, and tells you exactly what is missing if something did not.
 
 Anything already on the machine is kept as `<name>.bak.<time>`, and running it again is safe.
 
@@ -121,6 +121,10 @@ keys                  every key on this machine: dwm, sxhkd and the keyboard swi
 slock locks the screen on lid close, suspend, after 10 idle minutes and on `super shift l`, through xss-lock, in the theme's colors. It installs setuid root, so `suckless slock` builds it and you install it once with the sudo command it prints.
 
 `suckless` works in the suckless repo next to this one (the installer clones it there, so `~/code/saeeedhany/dots` pairs with `~/code/saeeedhany/suckless`); set `SUCKLESS_DIR` to use another folder. `keys` reads every binding from the code itself, so it never goes out of date, and `super /` shows the same list in dmenu.
+
+## Glint
+
+`super shift f` finds any word on the screen. [Glint](https://github.com/saeeedhany/glint) is cloned next to this repo, built and installed to `~/.local/bin`, and its settings are in `config/glint`. Set `GLINT_DIR` to use another folder, and run `./install.sh --only glint` to update it.
 
 ## rmx
 
