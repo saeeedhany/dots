@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+min=500
+line=19
+read -r x y w h rest < <(xprop -root -notype _DWM_BAR_SPACE 2>/dev/null | sed -n 's/^[^=]*= //p' | tr -d ,) || true
+if [[ -z "${h:-}" || "$w" -lt "$min" ]]; then
+  exec glint "$@"
+fi
+left=0 top=0
+if [[ -n "${rest:-}" ]]; then
+  while read -r mw mh mx my; do
+    if ((x >= mx && x < mx + mw && y >= my && y < my + mh)); then left=$mx top=$my; fi
+  done < <(xrandr --listactivemonitors | sed -nE 's#.* ([0-9]+)/[0-9]+x([0-9]+)/[0-9]+\+([0-9]+)\+([0-9]+).*#\1 \2 \3 \4#p')
+fi
+exec glint --position top-left --gap "$((x - left))" --offset "$((y - top + (h > line ? (h - line) / 2 : 0)))" --width "$((w - h))" --border 0 "$@"

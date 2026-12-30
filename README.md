@@ -124,7 +124,7 @@ slock locks the screen on lid close, suspend, after 10 idle minutes and on `supe
 
 ## Glint
 
-`super shift f` finds any word on the screen. [Glint](https://github.com/saeeedhany/glint) is cloned next to this repo, built and installed to `~/.local/bin`, and its settings are in `config/glint`. Set `GLINT_DIR` to use another folder, and run `./install.sh --only glint` to update it.
+`super shift f` finds any word on the screen. [Glint](https://github.com/saeeedhany/glint) is cloned next to this repo, built and installed to `~/.local/bin`, and its settings are in `config/glint`. `glint-bar` opens it in the empty space of the dwm bar, and falls back to those settings when there is no room. Set `GLINT_DIR` to use another folder, and run `./install.sh --only glint` to update it.
 
 ## rmx
 
