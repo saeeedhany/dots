@@ -1,0 +1,11 @@
+font = 0xProto Nerd Font:size=10, Kawkab Mono:size=9.2:embolden=yes
+position = top-right
+width = 500
+gap = 12
+offset = 31
+border = 1
+languages = eng ara
+background = dmenu.background
+foreground = dmenu.foreground
+border-color = dmenu.bordercolor
+accent = dwm.accentcolor

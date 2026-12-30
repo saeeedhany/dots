@@ -118,3 +118,6 @@ super + ctrl + b
 
 super + ctrl + v
     rec save
+
+super + shift + f
+    ~/.local/bin/glint
