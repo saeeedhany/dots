@@ -85,9 +85,20 @@ step_aur() {
   fi
 }
 
+repo_id() {
+  local url="${1%/}"
+  url="${url%.git}"
+  case "$url" in
+    git@*:*) url="${url#git@}"; url="${url/://}" ;;
+    ssh://git@*) url="${url#ssh://git@}" ;;
+    https://*) url="${url#https://}" ;;
+  esac
+  printf '%s\n' "$url"
+}
+
 fetch_repo() {
   local url="$1" dir="$2"
-  if [[ -d "$dir/.git" ]] && [[ "$(git -C "$dir" remote get-url origin 2>/dev/null)" == "$url"* ]]; then
+  if [[ -d "$dir/.git" ]] && [[ "$(repo_id "$(git -C "$dir" remote get-url origin 2>/dev/null)")" == "$(repo_id "$url")" ]]; then
     run_cmd "update $dir" git -C "$dir" pull --ff-only
   else
     if [[ -e "$dir" ]]; then

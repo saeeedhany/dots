@@ -239,6 +239,31 @@ STUB
   [ -z "$(ls -d "$AYN_DIR".bak.* 2>/dev/null)" ]
 }
 
+@test "a repo cloned over ssh is updated, not moved aside" {
+  local dir="$BATS_TEST_TMPDIR/ayn" url
+  git init -q "$dir"
+  git -C "$dir" remote add origin placeholder
+  for url in https://github.com/saeeedhany/ayn https://github.com/saeeedhany/ayn.git \
+    git@github.com:saeeedhany/ayn.git ssh://git@github.com/saeeedhany/ayn.git; do
+    git -C "$dir" remote set-url origin "$url"
+    AYN_DIR="$dir" run "$REPO_ROOT/install.sh" --dry-run --yes --only ayn
+    [[ "$output" == *"update $dir"* ]]
+    [[ "$output" != *"back up"* ]]
+  done
+}
+
+@test "a different repo in the way is still moved aside" {
+  local dir="$BATS_TEST_TMPDIR/ayn" url
+  git init -q "$dir"
+  git -C "$dir" remote add origin placeholder
+  for url in git@github.com:someone/ayn.git git@github.com:saeeedhany/ayn-old.git git@example.com:saeeedhany/ayn.git; do
+    git -C "$dir" remote set-url origin "$url"
+    AYN_DIR="$dir" run "$REPO_ROOT/install.sh" --dry-run --yes --only ayn
+    [[ "$output" == *"back up $dir"* ]]
+    [[ "$output" == *"clone https://github.com/saeeedhany/ayn"* ]]
+  done
+}
+
 @test "verify names ayn when it is missing" {
   run "$REPO_ROOT/install.sh" --only verify --yes
   [[ "$output" == *"not on PATH: ayn"* ]] || command -v ayn >/dev/null
