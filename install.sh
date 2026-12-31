@@ -18,13 +18,13 @@ export REPO_ROOT
 # not run yet; theme and the linked tools live there.
 export PATH="$HOME/.local/bin:$PATH"
 
-STEPS=(check packages aur suckless lock links folders defaults wallpapers fonts theme glint network verify)
+STEPS=(check packages aur suckless lock links folders defaults wallpapers fonts theme ayn network verify)
 OPTIONAL_STEPS=(server)
 SERVER=0
 SUCKLESS_URL="${SUCKLESS_URL:-https://github.com/saeeedhany/suckless}"
 SUCKLESS_DIR="${SUCKLESS_DIR:-$(dirname "$REPO_ROOT")/suckless}"
-GLINT_URL="${GLINT_URL:-https://github.com/saeeedhany/glint}"
-GLINT_DIR="${GLINT_DIR:-$(dirname "$REPO_ROOT")/glint}"
+AYN_URL="${AYN_URL:-https://github.com/saeeedhany/ayn}"
+AYN_DIR="${AYN_DIR:-$(dirname "$REPO_ROOT")/ayn}"
 DRY_RUN=0
 YES=0
 ALL=0
@@ -148,9 +148,9 @@ step_fonts() {
 
 step_theme() { run_cmd "theme $THEME" "$REPO_ROOT/theme" "$THEME"; }
 
-step_glint() {
-  if ! { fetch_repo "$GLINT_URL" "$GLINT_DIR" && run_cmd "install glint" "$GLINT_DIR/install.sh"; }; then
-    warn "glint did not install, so super shift f does nothing yet: try ./install.sh --only glint again"
+step_ayn() {
+  if ! { fetch_repo "$AYN_URL" "$AYN_DIR" && run_cmd "install ayn" "$AYN_DIR/install.sh"; }; then
+    warn "ayn did not install, so super shift f does nothing yet: try ./install.sh --only ayn again"
   fi
 }
 
@@ -163,7 +163,7 @@ step_verify() {
   while read -r line; do
     failures+=("$line")
   done < <(link_check || true)
-  for bin in dwm st dmenu dwmblocks slock glint theme nvim tmux; do
+  for bin in dwm st dmenu dwmblocks slock ayn theme nvim tmux; do
     command -v "$bin" >/dev/null || failures+=("not on PATH: $bin")
   done
   fc-match '0xProto Nerd Font' 2>/dev/null | grep -q 0xProto || failures+=("font missing: 0xProto Nerd Font")

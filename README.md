@@ -13,7 +13,7 @@ git clone https://github.com/saeeedhany/dots
 ./dots/install.sh
 ```
 
-One command sets up everything: packages, the **[suckless](https://github.com/saeeedhany/suckless)** tools and **[Glint](https://github.com/saeeedhany/glint)** built from source, every config linked into place, wallpapers, fonts and a theme. It finishes by checking that everything landed, and tells you exactly what is missing if something did not.
+One command sets up everything: packages, the **[suckless](https://github.com/saeeedhany/suckless)** tools and **[Ayn](https://github.com/saeeedhany/ayn)** built from source, every config linked into place, wallpapers, fonts and a theme. It finishes by checking that everything landed, and tells you exactly what is missing if something did not.
 
 Anything already on the machine is kept as `<name>.bak.<time>`, and running it again is safe.
 
@@ -122,9 +122,9 @@ slock locks the screen on lid close, suspend, after 10 idle minutes and on `supe
 
 `suckless` works in the suckless repo next to this one (the installer clones it there, so `~/code/saeeedhany/dots` pairs with `~/code/saeeedhany/suckless`); set `SUCKLESS_DIR` to use another folder. `keys` reads every binding from the code itself, so it never goes out of date, and `super /` shows the same list in dmenu.
 
-## Glint
+## Ayn
 
-`super shift f` finds any word on the screen. [Glint](https://github.com/saeeedhany/glint) is cloned next to this repo, built and installed to `~/.local/bin`, and its settings are in `config/glint`. `glint-bar` opens it in the empty space of the dwm bar, and falls back to those settings when there is no room. Set `GLINT_DIR` to use another folder, and run `./install.sh --only glint` to update it.
+`super shift f` finds any word on the screen. [Ayn](https://github.com/saeeedhany/ayn) is cloned next to this repo, built and installed to `~/.local/bin`, and its settings are in `config/ayn`. `ayn-bar` opens it in the empty space of the dwm bar, and falls back to those settings when there is no room. Set `AYN_DIR` to use another folder, and run `./install.sh --only ayn` to update it.
 
 ## rmx
 

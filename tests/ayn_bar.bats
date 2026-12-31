@@ -6,8 +6,8 @@ setup() {
   setup_repo_root
   FAKE="$BATS_TEST_TMPDIR/bin"
   mkdir -p "$FAKE"
-  printf '#!/bin/sh\necho "$@"\n' > "$FAKE/glint"
-  chmod +x "$FAKE/glint"
+  printf '#!/bin/sh\necho "$@"\n' > "$FAKE/ayn"
+  chmod +x "$FAKE/ayn"
 }
 
 space() {
@@ -16,22 +16,22 @@ space() {
   chmod +x "$FAKE/xprop" "$FAKE/xrandr"
 }
 
-@test "glint opens in the empty part of the bar" {
+@test "ayn opens in the empty part of the bar" {
   space '_DWM_BAR_SPACE = 149, 0, 1273, 21'
-  PATH="$FAKE:$PATH" run "$REPO_ROOT/bin/glint-bar" --count no
+  PATH="$FAKE:$PATH" run "$REPO_ROOT/bin/ayn-bar" --count no
   [ "$output" = "--position top-left --gap 149 --offset 1 --width 1252 --border 0 --count no" ]
 }
 
 @test "on a second monitor the place is counted from that monitor" {
   space '_DWM_BAR_SPACE = 2069, 0, 1900, 21, 149, 0, 1700, 21'
-  PATH="$FAKE:$PATH" run "$REPO_ROOT/bin/glint-bar"
+  PATH="$FAKE:$PATH" run "$REPO_ROOT/bin/ayn-bar"
   [[ "$output" == "--position top-left --gap 149 --offset 1 --width 1879"* ]]
 }
 
-@test "with no room in the bar glint opens where its config says" {
+@test "with no room in the bar ayn opens where its config says" {
   for v in '_DWM_BAR_SPACE:  not found.' '_DWM_BAR_SPACE = ' '_DWM_BAR_SPACE = 149, 0, 300, 21'; do
     space "$v"
-    PATH="$FAKE:$PATH" run "$REPO_ROOT/bin/glint-bar"
+    PATH="$FAKE:$PATH" run "$REPO_ROOT/bin/ayn-bar"
     [ "$status" -eq 0 ]
     [ -z "$output" ]
   done

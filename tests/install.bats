@@ -13,7 +13,7 @@ teardown() { teardown_fake_home; }
   run "$REPO_ROOT/install.sh" --dry-run --yes
   [ "$status" -eq 0 ]
   order=$(printf '%s\n' "$output" | grep -oE '== [a-z]+' | cut -c4- | paste -sd' ')
-  [ "$order" = "check packages aur suckless lock links folders defaults wallpapers fonts theme glint network verify" ]
+  [ "$order" = "check packages aur suckless lock links folders defaults wallpapers fonts theme ayn network verify" ]
   [ -z "$(ls -A "$HOME")" ]
 }
 
@@ -213,35 +213,35 @@ STUB
   [[ "$body" != *sudo* ]]
 }
 
-@test "glint is cloned next to dots and installed without root" {
-  run env -u GLINT_DIR "$REPO_ROOT/install.sh" --dry-run --yes --only glint
+@test "ayn is cloned next to dots and installed without root" {
+  run env -u AYN_DIR "$REPO_ROOT/install.sh" --dry-run --yes --only ayn
   [ "$status" -eq 0 ]
-  [[ "$output" == *"clone https://github.com/saeeedhany/glint"* || "$output" == *"update $(dirname "$REPO_ROOT")/glint"* ]]
-  [[ "$output" == *"install glint"* ]]
-  [[ "$(awk '/^step_glint\(\)/,/^}/' "$REPO_ROOT/install.sh")" != *sudo* ]]
+  [[ "$output" == *"clone https://github.com/saeeedhany/ayn"* || "$output" == *"update $(dirname "$REPO_ROOT")/ayn"* ]]
+  [[ "$output" == *"install ayn"* ]]
+  [[ "$(awk '/^step_ayn\(\)/,/^}/' "$REPO_ROOT/install.sh")" != *sudo* ]]
 }
 
-@test "glint is updated in place, and a failed build does not stop the install" {
+@test "ayn is updated in place, and a failed build does not stop the install" {
   src="$BATS_TEST_TMPDIR/src"
   git init -q "$src"
   printf '#!/bin/sh\necho built >> "$HOME/built"\n' > "$src/install.sh"
   chmod +x "$src/install.sh"
   git -C "$src" add . && git -C "$src" -c user.name=t -c user.email=t@t commit -qm one
-  export GLINT_URL="$src" GLINT_DIR="$BATS_TEST_TMPDIR/glint"
-  run "$REPO_ROOT/install.sh" --yes --only glint
+  export AYN_URL="$src" AYN_DIR="$BATS_TEST_TMPDIR/ayn"
+  run "$REPO_ROOT/install.sh" --yes --only ayn
   [ "$status" -eq 0 ]
   [ "$(cat "$HOME/built")" = built ]
   printf '#!/bin/sh\nexit 1\n' > "$src/install.sh"
   git -C "$src" -c user.name=t -c user.email=t@t commit -qam two
-  run "$REPO_ROOT/install.sh" --yes --only glint,folders
+  run "$REPO_ROOT/install.sh" --yes --only ayn,folders
   [ "$status" -eq 0 ]
-  [[ "$output" == *"glint did not install"* ]]
-  [ -z "$(ls -d "$GLINT_DIR".bak.* 2>/dev/null)" ]
+  [[ "$output" == *"ayn did not install"* ]]
+  [ -z "$(ls -d "$AYN_DIR".bak.* 2>/dev/null)" ]
 }
 
-@test "verify names glint when it is missing" {
+@test "verify names ayn when it is missing" {
   run "$REPO_ROOT/install.sh" --only verify --yes
-  [[ "$output" == *"not on PATH: glint"* ]] || command -v glint >/dev/null
+  [[ "$output" == *"not on PATH: ayn"* ]] || command -v ayn >/dev/null
 }
 
 @test "folders writes lowercase user dirs, sends the unused ones home, and makes the folders" {
