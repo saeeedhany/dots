@@ -161,7 +161,7 @@ step_theme() { run_cmd "theme $THEME" "$REPO_ROOT/theme" "$THEME"; }
 
 step_ayn() {
   if ! { fetch_repo "$AYN_URL" "$AYN_DIR" && run_cmd "install ayn" "$AYN_DIR/install.sh"; }; then
-    warn "ayn did not install, so super shift f does nothing yet: try ./install.sh --only ayn again"
+    warn "ayn did not install, so super / does nothing yet: try ./install.sh --only ayn again"
   fi
 }
 

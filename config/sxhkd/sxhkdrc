@@ -47,7 +47,7 @@ ctrl + grave
 ctrl + shift + period
     dunstctl context
 
-super + slash
+super + F1
     keys --menu
 
 super + shift + l
@@ -119,5 +119,5 @@ super + ctrl + b
 super + ctrl + v
     rec save
 
-super + shift + f
+super + slash
     ayn-bar

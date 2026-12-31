@@ -71,7 +71,8 @@ key() { "$REPO_ROOT/bin/keys" | awk -v k="$1" 'BEGIN { FS = "  +" } $1 == k { pr
 @test "sxhkd keys come with their comment or their command" {
   [ "$(key 'super c')" = "pick a color anywhere on screen; its hex goes to the clipboard" ]
   [ "$(key 'super shift x')" = "xkill" ]
-  [ "$(key 'super /')" = "keys --menu" ]
+  [ "$(key 'super /')" = "ayn-bar" ]
+  [ "$(key 'super f1')" = "keys --menu" ]
   [ "$(key 'super =')" = "pactl set-sink-volume @DEFAULT_SINK@ +5%" ]
   [ "$(key 'super -')" = "pactl set-sink-volume @DEFAULT_SINK@ -5%" ]
 }

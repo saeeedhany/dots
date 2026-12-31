@@ -120,11 +120,11 @@ keys                  every key on this machine: dwm, sxhkd and the keyboard swi
 
 slock locks the screen on lid close, suspend, after 10 idle minutes and on `super shift l`, through xss-lock, in the theme's colors. It installs setuid root, so `suckless slock` builds it and you install it once with the sudo command it prints.
 
-`suckless` works in the suckless repo next to this one (the installer clones it there, so `~/code/saeeedhany/dots` pairs with `~/code/saeeedhany/suckless`); set `SUCKLESS_DIR` to use another folder. `keys` reads every binding from the code itself, so it never goes out of date, and `super /` shows the same list in dmenu.
+`suckless` works in the suckless repo next to this one (the installer clones it there, so `~/code/saeeedhany/dots` pairs with `~/code/saeeedhany/suckless`); set `SUCKLESS_DIR` to use another folder. `keys` reads every binding from the code itself, so it never goes out of date, and `super f1` shows the same list in dmenu.
 
 ## Ayn
 
-`super shift f` finds any word on the screen. [Ayn](https://github.com/saeeedhany/ayn) is cloned next to this repo, built and installed to `~/.local/bin`, and its settings are in `config/ayn`. `ayn-bar` opens it in the empty space of the dwm bar, and falls back to those settings when there is no room. Set `AYN_DIR` to use another folder, and run `./install.sh --only ayn` to update it.
+`super /` finds any word on the screen. [Ayn](https://github.com/saeeedhany/ayn) is cloned next to this repo, built and installed to `~/.local/bin`, and its settings are in `config/ayn`. `ayn-bar` opens it in the empty space of the dwm bar, and falls back to those settings when there is no room. Set `AYN_DIR` to use another folder, and run `./install.sh --only ayn` to update it.
 
 ## rmx
 
