@@ -11,7 +11,7 @@ setup() {
 
 copy_repo() {
   COPY="$BATS_TEST_TMPDIR/repo"
-  rsync -a --exclude=.git --exclude=wallpapers --exclude=.remember --exclude=.superpowers --exclude=docs "$REPO_ROOT/" "$COPY/"
+  rsync -a --exclude=.git --exclude='pkgbuilds/*/src' --exclude='pkgbuilds/*/pkg' --exclude='pkgbuilds/*/*.tar.*' --exclude=wallpapers --exclude=.remember --exclude=.superpowers --exclude=docs "$REPO_ROOT/" "$COPY/"
   setup_fake_home
   unset DISPLAY
 }

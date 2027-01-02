@@ -7,7 +7,7 @@ setup() {
   setup_fake_home
   # Work on a copy so the test controls exactly what exists.
   local copy="$BATS_TEST_TMPDIR/repo"
-  rsync -a --exclude=.git --exclude=wallpapers --exclude=.remember --exclude=.superpowers --exclude=docs "$REPO_ROOT/" "$copy/"
+  rsync -a --exclude=.git --exclude='pkgbuilds/*/src' --exclude='pkgbuilds/*/pkg' --exclude='pkgbuilds/*/*.tar.*' --exclude=wallpapers --exclude=.remember --exclude=.superpowers --exclude=docs "$REPO_ROOT/" "$copy/"
   [ -e "$copy/theme" ] || { printf '#!/usr/bin/env bash\n' > "$copy/theme"; chmod +x "$copy/theme"; }
   REPO_ROOT="$copy"
   DRY_RUN=0
@@ -68,4 +68,14 @@ teardown() { teardown_fake_home; }
   run link_check
   [ "$status" -eq 1 ]
   [[ "$output" == *".bashrc"* ]]
+}
+
+@test "a link left by an old checkout is replaced without a backup, since a link holds no data" {
+  ln -s /nowhere/dots/home/bashrc "$HOME/.bashrc"
+  mkdir -p "$HOME/.local/bin"
+  ln -s /nowhere/dots/bin/clip "$HOME/.local/bin/clip"
+  link_all
+  [ "$(readlink "$HOME/.bashrc")" = "$REPO_ROOT/home/bashrc" ]
+  [ "$(readlink "$HOME/.local/bin/clip")" = "$REPO_ROOT/bin/clip" ]
+  [ -z "$(ls "$HOME"/.bashrc.bak.* "$HOME"/.local/bin/clip.bak.* 2>/dev/null)" ]
 }

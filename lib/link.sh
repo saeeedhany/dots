@@ -27,14 +27,16 @@ link_map() {
 }
 
 # link_one <src_abs> <target>: make target a symlink to src, backing up
-# whatever else is there to <target>.bak.<ts>
+# a file or folder already there to <target>.bak.<ts>; an old link is replaced
 link_one() {
   local src="$1" target="$2"
   if [[ -L "$target" && "$(readlink "$target")" == "$src" ]]; then
     return 0
   fi
   run_cmd "mkdir $(dirname "$target")" mkdir -p "$(dirname "$target")"
-  if [[ -e "$target" || -L "$target" ]]; then
+  if [[ -L "$target" ]]; then
+    run_cmd "replace link $target" rm "$target"
+  elif [[ -e "$target" ]]; then
     local bak
     bak="$target.bak.$(date +%s)"
     run_cmd "back up $target -> $bak" mv "$target" "$bak"
