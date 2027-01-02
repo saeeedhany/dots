@@ -96,30 +96,30 @@ teardown() { teardown_fake_home; }
   grep -qE "color=.(fg|bg|hl):#" "$REPO_ROOT/home/bashrc" && return 1; true
 }
 
-@test "qt5ct and qt6ct get a dots palette and select it with fusion" {
-  mkdir -p "$HOME/.config/qt5ct"
-  printf '[Appearance]\nstyle=kvantum\n\n[Fonts]\nfixed="Mono,10"\n' > "$HOME/.config/qt5ct/qt5ct.conf"
+@test "qt6ct gets a dots palette and selects it with fusion, and qt5ct is left alone" {
+  mkdir -p "$HOME/.config/qt6ct"
+  printf '[Appearance]\nstyle=kvantum\n\n[Fonts]\nfixed="Mono,10"\n' > "$HOME/.config/qt6ct/qt6ct.conf"
   "$REPO_ROOT/theme" white >/dev/null
-  for v in 5 6; do
-    d="$HOME/.config/qt${v}ct"
-    line=$(grep '^active_colors=' "$d/colors/dots.conf")
-    [ "$(tr ',' '\n' <<<"${line#*=}" | wc -l)" -eq 21 ]
-    [[ "$line" == "active_colors=#ff3a3633, "* ]]
-    grep -q '^disabled_colors=#ff9a948d' "$d/colors/dots.conf"
-    grep -qx "color_scheme_path=$d/colors/dots.conf" "$d/qt${v}ct.conf"
-    grep -qx 'custom_palette=true' "$d/qt${v}ct.conf"
-    grep -qx 'style=Fusion' "$d/qt${v}ct.conf"
-    grep -qx 'icon_theme=breeze' "$d/qt${v}ct.conf"
-  done
-  grep -qx 'fixed="Mono,10"' "$HOME/.config/qt5ct/qt5ct.conf"
-  [ "$(grep -c '^style=' "$HOME/.config/qt5ct/qt5ct.conf")" -eq 1 ]
+  d="$HOME/.config/qt6ct"
+  line=$(grep '^active_colors=' "$d/colors/dots.conf")
+  [ "$(tr ',' '\n' <<<"${line#*=}" | wc -l)" -eq 21 ]
+  [[ "$line" == "active_colors=#ff3a3633, "* ]]
+  grep -q '^disabled_colors=#ff9a948d' "$d/colors/dots.conf"
+  grep -qx "color_scheme_path=$d/colors/dots.conf" "$d/qt6ct.conf"
+  grep -qx 'custom_palette=true' "$d/qt6ct.conf"
+  grep -qx 'style=Fusion' "$d/qt6ct.conf"
+  grep -qx 'icon_theme=breeze' "$d/qt6ct.conf"
+  grep -qx 'fixed="Mono,10"' "$d/qt6ct.conf"
+  [ "$(grep -c '^style=' "$d/qt6ct.conf")" -eq 1 ]
+  [ ! -e "$HOME/.config/qt5ct" ]
   "$REPO_ROOT/theme" black >/dev/null
-  grep -qx 'icon_theme=breeze-dark' "$HOME/.config/qt6ct/qt6ct.conf"
+  grep -qx 'icon_theme=breeze-dark' "$d/qt6ct.conf"
 }
 
-@test "the X session asks Qt to use qt5ct, before anything starts" {
+@test "the X session asks Qt to use qt6ct, before anything starts" {
   f="$REPO_ROOT/home/xinitrc"
-  qt_n=$(grep -n '^export QT_QPA_PLATFORMTHEME=qt5ct$' "$f" | cut -d: -f1)
+  grep -q qt5ct "$f" && return 1
+  qt_n=$(grep -n '^export QT_QPA_PLATFORMTHEME=qt6ct$' "$f" | cut -d: -f1)
   theme_n=$(grep -n '^theme ' "$f" | cut -d: -f1)
   [ -n "$qt_n" ]
   [ "$qt_n" -lt "$theme_n" ]
@@ -193,14 +193,12 @@ teardown() { teardown_fake_home; }
 }
 
 @test "qt gets a readable default font once, and keeps a font the user chose" {
-  mkdir -p "$HOME/.config/qt5ct"
-  printf '[Fonts]\nfixed="Mono,11"\n' > "$HOME/.config/qt5ct/qt5ct.conf"
+  mkdir -p "$HOME/.config/qt6ct"
+  printf '[Fonts]\nfixed="Mono,11"\n' > "$HOME/.config/qt6ct/qt6ct.conf"
   "$REPO_ROOT/theme" black >/dev/null
   "$REPO_ROOT/theme" white >/dev/null
-  grep -qx 'general="Noto Sans,10"' "$HOME/.config/qt5ct/qt5ct.conf"
-  grep -qx 'fixed="Mono,11"' "$HOME/.config/qt5ct/qt5ct.conf"
   grep -qx 'general="Noto Sans,10"' "$HOME/.config/qt6ct/qt6ct.conf"
-  grep -qx 'fixed="monospace,10"' "$HOME/.config/qt6ct/qt6ct.conf"
+  grep -qx 'fixed="Mono,11"' "$HOME/.config/qt6ct/qt6ct.conf"
   [ "$(grep -c '^general=' "$HOME/.config/qt6ct/qt6ct.conf")" -eq 1 ]
 }
 
@@ -209,4 +207,12 @@ teardown() { teardown_fake_home; }
   f="$HOME/.cache/theme/gtk4.css"
   grep -q 'popover > contents' "$f"
   awk '/popover > contents/,/}/' "$f" | grep -q 'box-shadow: none;'
+}
+
+@test "the package lists carry qt6ct and none of qt5ct, pavucontrol, sway or the kde portal" {
+  for f in pacman void all-native; do
+    grep -qx qt6ct "$REPO_ROOT/packages/$f.txt"
+    grep -qxE 'qt5ct|pavucontrol|sway|swaybg|xdg-desktop-portal-kde' "$REPO_ROOT/packages/$f.txt" && return 1
+  done
+  true
 }

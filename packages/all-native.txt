@@ -125,7 +125,6 @@ pamixer
 papirus-icon-theme
 paru
 patchelf
-pavucontrol
 peek
 perl-image-exiftool
 picom
@@ -139,7 +138,6 @@ python-pip
 python-virtualenv
 qemu-full
 qemu-system-x86
-qt5ct
 qt6ct
 qview
 ranger
@@ -161,8 +159,6 @@ spotify
 steam
 stockfish
 sudo
-sway
-swaybg
 sxhkd
 tmux
 tree-sitter-cli
@@ -199,7 +195,6 @@ wmenu
 xclip
 xcolor
 xdg-desktop-portal-gtk
-xdg-desktop-portal-kde
 xdg-desktop-portal-wlr
 xdotool
 xf86-video-amdgpu
