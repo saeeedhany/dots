@@ -54,3 +54,17 @@ sh_i() { bash -ic "$1" 2>/dev/null; }
   [[ "$out" == "$HOME/.local/bin:"* ]]
   [[ "$out" != *interactive-loaded* ]]
 }
+
+@test "esc drops into vi command mode at once: readline waits at most 50 ms for an escape sequence" {
+  t=$(INPUTRC="$REPO_ROOT/home/inputrc" script -qc "bash --norc -i -c 'bind -v'" /dev/null | sed -n 's/^set keyseq-timeout \([0-9]*\).*/\1/p')
+  [ -n "$t" ]
+  [ "$t" -le 50 ]
+  [ "$t" -gt 0 ]
+}
+
+@test "mpv typed in a terminal plays inside it through sixel, but not on the bare console" {
+  run env TERM=st-256color bash -ic 'alias mpv' 2>/dev/null
+  [[ "$output" == *"mpv --vo=sixel"* ]]
+  run env TERM=linux bash -ic 'alias mpv' 2>/dev/null
+  [ "$status" -ne 0 ]
+}

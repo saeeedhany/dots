@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+file=$1
+size=${FZF_PREVIEW_COLUMNS:-80}x${FZF_PREVIEW_LINES:-24}
+
+case $(file --mime-type -b -- "$file") in
+  image/*)
+    if [[ $TERM == linux ]]; then
+      exec chafa -f symbols -s "$size" --animate=off -- "$file"
+    fi
+    exec chafa -f sixel -s "$size" --animate=off -- "$file"
+    ;;
+esac
+
+exec bat --style=numbers --color=always -- "$file"

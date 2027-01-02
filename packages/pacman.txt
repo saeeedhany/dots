@@ -51,6 +51,7 @@ tmux
 neovim
 fzf
 bat
+chafa
 ripgrep
 fd
 tree

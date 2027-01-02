@@ -1,6 +1,7 @@
 $include /etc/inputrc
 
 set editing-mode vi
+set keyseq-timeout 20
 set completion-ignore-case on
 set show-all-if-ambiguous on
 set show-all-if-unmodified on

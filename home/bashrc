@@ -187,6 +187,7 @@ alias v='nvim'
 alias n='nnn -d'
 alias open='xdg-open'
 alias f='feh --bg-fill'
+[[ $TERM != linux ]] && alias mpv='mpv --vo=sixel'
 
 alias ls='ls -lh --color=auto'
 alias la='ls -A'
@@ -270,7 +271,7 @@ extract() {
 
 fe() {
   local file
-  file=$(fzf --preview 'bat --style=numbers --color=always {}' --preview-window=right:60%:wrap) || return
+  file=$(fzf --preview 'preview {}' --preview-window=right:60%:wrap) || return
   "${EDITOR:-nvim}" "$file"
 }
 
