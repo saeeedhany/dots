@@ -13,7 +13,7 @@ teardown() { teardown_fake_home; }
   run "$REPO_ROOT/install.sh" --dry-run --yes
   [ "$status" -eq 0 ]
   order=$(printf '%s\n' "$output" | grep -oE '== [a-z]+' | cut -c4- | paste -sd' ')
-  [ "$order" = "check packages aur suckless lock links folders defaults wallpapers fonts theme ayn network verify" ]
+  [ "$order" = "check packages aur suckless lock links folders defaults touchpad wallpapers fonts theme ayn network verify" ]
   [ -z "$(ls -A "$HOME")" ]
 }
 
@@ -337,4 +337,19 @@ STUB
   [ "$status" -eq 0 ]
   [[ "$output" == *"no systemd-resolved here"* ]]
   [[ "$output" != *"write"* ]]
+}
+
+@test "touchpad writes an X rule that turns tap to click on for every touchpad, whenever X adds it" {
+  run "$REPO_ROOT/install.sh" --dry-run --yes --only touchpad
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"write /etc/X11/xorg.conf.d/30-touchpad.conf"* ]]
+  body=$(sed -n '/^step_touchpad()/,/^}/p' "$REPO_ROOT/install.sh")
+  [[ "$body" == *'MatchIsTouchpad "on"'* ]]
+  [[ "$body" == *'Driver "libinput"'* ]]
+  [[ "$body" == *'Option "Tapping" "on"'* ]]
+}
+
+@test "the X session no longer sets tapping itself, since a udev reload or a resume would undo it" {
+  grep -q "Tapping" "$REPO_ROOT/home/xinitrc" && return 1
+  true
 }

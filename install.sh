@@ -18,7 +18,7 @@ export REPO_ROOT
 # not run yet; theme and the linked tools live there.
 export PATH="$HOME/.local/bin:$PATH"
 
-STEPS=(check packages aur suckless lock links folders defaults wallpapers fonts theme ayn network verify)
+STEPS=(check packages aur suckless lock links folders defaults touchpad wallpapers fonts theme ayn network verify)
 OPTIONAL_STEPS=(server)
 SERVER=0
 SUCKLESS_URL="${SUCKLESS_URL:-https://github.com/saeeedhany/suckless}"
@@ -145,6 +145,11 @@ step_defaults() {
     ini_set "$f" "Default Applications" "image/$t" imv.desktop
   done
   ini_set "$f" "Default Applications" application/pdf org.pwmt.zathura.desktop
+}
+
+step_touchpad() {
+  root_write /etc/X11/xorg.conf.d/30-touchpad.conf \
+    $'Section "InputClass"\n\tIdentifier "touchpad"\n\tMatchIsTouchpad "on"\n\tDriver "libinput"\n\tOption "Tapping" "on"\nEndSection'
 }
 
 step_wallpapers() {

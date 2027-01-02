@@ -25,8 +25,6 @@ pock daemon &
 command -v note >/dev/null && note -r &
 [ -x ~/.fehbg ] && ~/.fehbg &
 picom &
-# libinput leaves tap-to-click off by default; enable it for the ELAN touchpad
-xinput set-prop "ELAN0300:00 04F3:3206 Touchpad" "libinput Tapping Enabled" 1 2>/dev/null
 for d in /usr/lib /usr/libexec; do
 	[ -x "$d/xdg-desktop-portal" ] || continue
 	"$d/xdg-desktop-portal-gtk" &
