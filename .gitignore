@@ -6,3 +6,5 @@ config/zathura/theme
 pkgbuilds/*/src/
 pkgbuilds/*/pkg/
 pkgbuilds/*/*.tar.*
+config/nnn/*
+!config/nnn/plugins/

@@ -115,6 +115,27 @@ FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
 FZF_ALT_C_OPTS="--preview 'tree -C -L 2 {}'"
 export LS_COLORS BAT_THEME FZF_DEFAULT_COMMAND FZF_DEFAULT_OPTS FZF_CTRL_T_COMMAND FZF_ALT_C_COMMAND FZF_ALT_C_OPTS
 
+_dots=$(dirname "$(dirname "$(readlink -f ~/.bashrc)")")
+NNN_OPTS=adeHU
+NNN_COLORS='#03040206;3426'
+NNN_FCOLORS=050504030000060801050508
+NNN_BMS="c:$HOME/code;d:$HOME/downloads;p:$HOME/pictures;v:$HOME/videos;D:$_dots;s:${_dots%/*}/suckless"
+NNN_PLUG='p:preview-tui;o:fzopen;d:diffs;g:gitroot'
+NNN_TRASH=2
+NNN_TERMINAL=st
+NNN_PREVIEWIMGPROG='chafa -f sixel'
+NNN_PREVIEWVIDEO=sixel
+NNN_BATTHEME=ansi
+export NNN_OPTS NNN_COLORS NNN_FCOLORS NNN_BMS NNN_PLUG NNN_TRASH NNN_TERMINAL NNN_PREVIEWIMGPROG NNN_PREVIEWVIDEO NNN_BATTHEME
+unset _dots
+
+n() {
+  [ "${NNN_LEVEL:-0}" -ge 1 ] && { echo "nnn is already running"; return; }
+  local last="${XDG_CONFIG_HOME:-$HOME/.config}/nnn/.lastd"
+  NNN_TMPFILE="$last" command nnn "$@"
+  [ -f "$last" ] && { . "$last"; rm -f "$last"; }
+}
+
 HISTCONTROL=ignoreboth:erasedups
 HISTSIZE=50000
 HISTFILESIZE=100000
@@ -184,7 +205,6 @@ alias ....='cd ../../..'
 alias c='cd'
 alias e='exit'
 alias v='nvim'
-alias n='nnn -d'
 alias open='xdg-open'
 alias f='feh --bg-fill'
 [[ $TERM != linux ]] && alias mpv='mpv --vo=sixel'

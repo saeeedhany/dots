@@ -2,7 +2,7 @@
 
 The shell is three small files, each with one job:
 
-1. `home/bash_profile` runs once at login. It puts `~/.local/bin` and `~/.cargo/bin` on PATH, sets the editor, pager and nnn, and starts X on tty1.
+1. `home/bash_profile` runs once at login. It puts `~/.local/bin` and `~/.cargo/bin` on PATH, sets the editor and pager, and starts X on tty1.
 2. `home/bashrc` runs in every interactive shell. It sets the prompt, colors, history, `z`, aliases and functions.
 3. `home/inputrc` configures readline, so vi mode and the completion keys also work in every program that uses readline.
 
@@ -37,6 +37,15 @@ Every folder you enter is remembered in `~/.z_data`, the last 1000 of them. Home
 
 Files come from `fd`, hidden files included, `.git` skipped. Colors come from the theme.
 
+## nnn
+
+`n` opens nnn in detail mode with hidden files shown, and leaves the shell in the folder you quit in. Colors come from st's palette, so they follow the theme like `ls`.
+
+1. `b` then a key jumps to a bookmark: `c` code, `d` downloads, `p` pictures, `v` videos, `D` dots, `s` suckless.
+2. `;p` opens a preview pane: a tmux split inside tmux, a new st window outside it. Text goes through bat, pictures through chafa and video through mpv, both as sixel.
+3. `;o` fuzzy opens a file, `;d` diffs the selection, `;g` jumps to the git root.
+4. Deleting sends files to the trash (`gio trash`).
+
 ## keys
 
 The shell starts in vi insert mode. `Esc` switches to normal mode, where `k` and `j` walk through history and the usual vi motions work.
@@ -59,7 +68,7 @@ Git: `gs` status, `ga` add, `gc` commit, `gp` push, `gl` log graph, `gd` diff, `
 
 Packages: `u` updates the system, `i` installs, `remove` removes with dependencies, `search` searches, `orphans` removes packages nothing needs anymore.
 
-Other: `v` nvim, `n` nnn, `e` exit, `open` opens with the default program, `f <image>` sets a wallpaper, `ports` lists listening ports, `watch` keeps colors.
+Other: `v` nvim, `n` nnn (see below), `e` exit, `open` opens with the default program, `f <image>` sets a wallpaper, `ports` lists listening ports, `watch` keeps colors.
 
 ## functions
 

@@ -11,9 +11,6 @@ export EDITOR=nvim
 export VISUAL=nvim
 export PAGER=less
 export LESS='-R -S -M -I -J'
-export NNN_OPTS=eH
-export NNN_FIFO=/tmp/nnn.fifo
-export NNN_PLUG='p:preview-tui;o:fzopen;t:trash;d:diffs;g:gitroot'
 
 [[ -f ~/.bashrc ]] && . ~/.bashrc
 
