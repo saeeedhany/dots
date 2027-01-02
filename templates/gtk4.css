@@ -44,3 +44,7 @@
 @define-color shade_color {{line}};
 @define-color scrollbar_outline_color {{line}};
 @define-color borders {{line}};
+
+popover > contents, popover > arrow, tooltip, tooltip > contents {
+  box-shadow: none;
+}

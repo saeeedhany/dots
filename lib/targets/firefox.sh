@@ -2,7 +2,10 @@
 # userChrome.css and userContent.css in every Firefox profile.
 # Firefox reads them at start, so a running Firefox needs a restart.
 
-FIREFOX_PREF='user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+FIREFOX_PREFS=(
+  'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+  'user_pref("mozilla.widget.use-argb-visuals", true);'
+)
 
 # firefox_profiles: absolute path of every profile: those in profiles.ini
 # plus any folder with a prefs.js (profile groups are not listed there)
@@ -26,12 +29,14 @@ firefox_profiles() {
 }
 
 render_firefox() {
-  local p
+  local p pref
   while read -r p; do
     [[ -d "$p" ]] || continue
     theme_fill "$REPO_ROOT/templates/userChrome.css" "$p/chrome/userChrome.css"
     theme_fill "$REPO_ROOT/templates/userContent.css" "$p/chrome/userContent.css"
-    grep -qxF "$FIREFOX_PREF" "$p/user.js" 2>/dev/null || printf '%s\n' "$FIREFOX_PREF" >> "$p/user.js"
+    for pref in "${FIREFOX_PREFS[@]}"; do
+      grep -qxF "$pref" "$p/user.js" 2>/dev/null || printf '%s\n' "$pref" >> "$p/user.js"
+    done
   done < <(firefox_profiles)
 }
 

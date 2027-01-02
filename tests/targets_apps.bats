@@ -203,3 +203,10 @@ teardown() { teardown_fake_home; }
   grep -qx 'fixed="monospace,10"' "$HOME/.config/qt6ct/qt6ct.conf"
   [ "$(grep -c '^general=' "$HOME/.config/qt6ct/qt6ct.conf")" -eq 1 ]
 }
+
+@test "gtk 4 popovers and tooltips draw no shadow, like gtk 3 menus" {
+  "$REPO_ROOT/theme" blue >/dev/null
+  f="$HOME/.cache/theme/gtk4.css"
+  grep -q 'popover > contents' "$f"
+  awk '/popover > contents/,/}/' "$f" | grep -q 'box-shadow: none;'
+}

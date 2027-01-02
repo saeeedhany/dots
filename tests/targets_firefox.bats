@@ -128,3 +128,18 @@ teardown() { teardown_fake_home; }
     ! grep -qiE '#(282828|689d6a)' "$f" || [ "$n" = gruvbox ] || { echo "$n: gruvbox colors left"; return 1; }
   done < <(theme_names)
 }
+
+@test "firefox popups draw no shadow and keep no room for one, so no dark box shows around them" {
+  "$REPO_ROOT/theme" blue >/dev/null
+  f="$FF/abc.default-release/chrome/userChrome.css"
+  grep -q -- '--panel-box-shadow: none !important;' "$f"
+  grep -q -- '--panel-box-shadow-margin: 0px !important;' "$f"
+}
+
+@test "firefox draws its windows with transparency, so rounded popup corners are clear, once and only once" {
+  "$REPO_ROOT/theme" blue >/dev/null
+  "$REPO_ROOT/theme" white >/dev/null
+  f="$FF/abc.default-release/user.js"
+  [ "$(grep -cxF 'user_pref("mozilla.widget.use-argb-visuals", true);' "$f")" -eq 1 ]
+  [ "$(grep -c legacyUserProfileCustomizations "$f")" -eq 1 ]
+}
