@@ -1,0 +1,11 @@
+--- a/src/quant.c
++++ b/src/quant.c
+@@ -705,7 +705,7 @@
+     }
+ 
+     if (length < max_sample * depth) {
+-        step = 6 * depth;
++        step = depth;
+     }
+ 
+     if (step <= 0) {

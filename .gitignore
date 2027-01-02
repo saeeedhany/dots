@@ -3,3 +3,6 @@ docs/
 *.bak.*
 config/dunst/dunstrc.d/
 config/zathura/theme
+pkgbuilds/*/src/
+pkgbuilds/*/pkg/
+pkgbuilds/*/*.tar.*
