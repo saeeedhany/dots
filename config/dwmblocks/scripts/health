@@ -1,0 +1,16 @@
+#!/bin/sh
+cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+state="$cache/health.warnings"
+health="${HEALTH_BIN:-$HOME/.local/bin/health}"
+
+mkdir -p "$cache"
+if [ -n "${HEALTH_SYNC:-}" ]; then
+	"$health" -w > "$state"
+elif [ -z "$(find "$state" -mmin -9 2>/dev/null)" ]; then
+	touch "$state"
+	("$health" -w > "$state.tmp" && mv "$state.tmp" "$state" && pkill -RTMIN+12 dwmblocks) </dev/null >/dev/null 2>&1 &
+fi
+
+n=$(grep -c . "$state" 2>/dev/null)
+[ "${n:-0}" -gt 0 ] && printf '\003[! %d]\001\n' "$n"
+exit 0

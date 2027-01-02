@@ -35,7 +35,10 @@ A second machine can serve as a home server, reached by its name in `~/.ssh/conf
 ./install.sh --server          on the server: sshd with keys only, docker, tailscale, lid closed stays on
 super r                        open a terminal on a host, in a tmux session that outlives a dropped connection
 rmount <host>                  mount its home at ~/remote/<host>; rmount -u <host> unmounts
-health <host>                  uptime, load, memory, disk and temperature
+health [-w] [host]             uptime, load, memory, disk and temperature, then what needs attention:
+                               failed services, a package cache over 10G, unused packages, dead links,
+                               repeated kernel errors, over 100 updates, a disk over 90%; -w prints only
+                               those, and the bar shows their count in red ([! 3])
 git server <host>              keep this repo on the host as git/<name>.git and push every branch
 backup                         snapshot home to the host; backup enable checks hourly and runs it every 20 days
 backup restore <path> [date]   copy a path out of a snapshot into ~/restored/<date>/

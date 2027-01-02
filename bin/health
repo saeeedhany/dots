@@ -1,6 +1,12 @@
 #!/bin/sh
+warnonly=
+warnings=
+if [ "${1:-}" = -w ]; then
+	warnonly=1
+	shift
+fi
 if [ -n "${1:-}" ]; then
-	exec ssh "$1" '$HOME/.local/bin/health'
+	exec ssh "$1" "\$HOME/.local/bin/health${warnonly:+ -w}"
 fi
 
 sys="${HEALTH_SYS:-/sys}"
@@ -10,26 +16,82 @@ human() {
 	awk -v k="$1" 'BEGIN { split("K M G T", u); i = 1; while (k >= 1024 && i < 4) { k /= 1024; i++ } printf (k < 10 ? "%.1f%s" : "%.0f%s"), k, u[i] }'
 }
 
+report() {
+	[ -z "$warnonly" ] && printf "$@"
+	return 0
+}
+
 up=$(cut -d. -f1 "$proc/uptime")
-printf '%-8s up %dd %dh %dm, load %s\n' "$(hostname)" $((up / 86400)) $((up % 86400 / 3600)) $((up % 3600 / 60)) \
+report '%-8s up %dd %dh %dm, load %s\n' "$(hostname)" $((up / 86400)) $((up % 86400 / 3600)) $((up % 3600 / 60)) \
 	"$(cut -d' ' -f1-3 "$proc/loadavg")"
 
 total=$(awk '/^MemTotal:/ { print $2 }' "$proc/meminfo")
 avail=$(awk '/^MemAvailable:/ { print $2 }' "$proc/meminfo")
-printf '%-8s %s used of %s\n' memory "$(human $((total - avail)))" "$(human "$total")"
+report '%-8s %s used of %s\n' memory "$(human $((total - avail)))" "$(human "$total")"
 
 df -Pk / | awk 'NR == 2 { print $3, $2, $5 }' | while read -r used size pct; do
-	printf '%-8s %s used of %s (%s)\n' disk "$(human "$used")" "$(human "$size")" "$pct"
+	report '%-8s %s used of %s (%s)\n' disk "$(human "$used")" "$(human "$size")" "$pct"
 done
 
 t=$(cat "$sys"/class/thermal/thermal_zone*/temp 2>/dev/null | sort -n | tail -1)
-[ -n "$t" ] && printf '%-8s %d°C\n' temp $((t / 1000))
+[ -n "$t" ] && report '%-8s %d°C\n' temp $((t / 1000))
 
 for b in "$sys"/class/power_supply/BAT*; do
 	[ -r "$b/capacity" ] || continue
-	printf '%-8s %s%% %s\n' battery "$(cat "$b/capacity")" "$(tr '[:upper:]' '[:lower:]' < "$b/status")"
+	report '%-8s %s%% %s\n' battery "$(cat "$b/capacity")" "$(tr '[:upper:]' '[:lower:]' < "$b/status")"
 done
 
-if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
-	printf '%-8s %s running\n' docker "$(docker ps -q | wc -l)"
+if [ -z "$warnonly" ] && command -v docker >/dev/null && docker info >/dev/null 2>&1; then
+	report '%-8s %s running\n' docker "$(docker ps -q | wc -l)"
+fi
+
+warn() {
+	warnings="${warnings}$1
+"
+}
+
+if command -v systemctl >/dev/null; then
+	failed=$( { systemctl --failed --no-legend --plain 2>/dev/null; systemctl --user --failed --no-legend --plain 2>/dev/null; } |
+		awk '{ printf "%s%s", sep, $1; sep = " " }')
+	[ -n "$failed" ] && warn "failed: $failed"
+fi
+
+cache="${HEALTH_PKGCACHE:-/var/cache/pacman/pkg}"
+if command -v pacman >/dev/null && [ -d "$cache" ]; then
+	k=$(du -sk --apparent-size "$cache" 2>/dev/null | cut -f1)
+	[ "${k:-0}" -gt 10485760 ] && warn "package cache $(human "$k"): sudo paccache -rk2"
+	n=$(pacman -Qdtq 2>/dev/null | grep -c .)
+	[ "$n" -gt 0 ] && warn "$n unused packages: pacman -Qdt"
+fi
+
+dead=$( { find "$HOME" "$HOME/.config" "$HOME/.local/bin" -maxdepth 1 -xtype l 2>/dev/null; } | sed "s|^$HOME/||" | sort -u)
+if [ -n "$dead" ]; then
+	warn "$(printf '%s\n' "$dead" | grep -c .) dead links: $(printf '%s\n' "$dead" | tr '\n' ' ' | sed 's/ $//')"
+fi
+
+if command -v journalctl >/dev/null; then
+	errs=$(journalctl -k -b -p err -q --no-pager -o cat 2>/dev/null)
+	n=$(printf '%s\n' "$errs" | grep -c .)
+	if [ "$n" -gt 20 ]; then
+		top=$(printf '%s\n' "$errs" | grep . | sort | uniq -c | sort -rn | head -1)
+		warn "$n kernel errors this boot, most: $(echo "$top" | sed 's/^ *[0-9]* //') ($(echo "$top" | awk '{ print $1 }')x)"
+	fi
+fi
+
+if command -v checkupdates >/dev/null; then
+	n=$(checkupdates 2>/dev/null | grep -c .)
+	[ "$n" -gt 100 ] && warn "$n updates: sudo pacman -Syu"
+fi
+
+pct=$(df -P / | awk 'NR == 2 { sub(/%/, "", $5); print $5 }')
+[ "${pct:-0}" -gt 90 ] && warn "disk ${pct}% full"
+
+if [ -n "$warnonly" ]; then
+	printf '%s' "$warnings"
+	exit 0
+fi
+if [ -z "$warnings" ]; then
+	printf '%-8s ok\n' checks
+else
+	printf '%s' "$warnings" | while IFS= read -r w; do printf '%-8s %s\n' warn "$w"; done
 fi
